@@ -718,3 +718,8 @@ html.galeria-on{overflow:hidden}
 .slot-fita{display:flex;flex-direction:column;align-items:flex-start;will-change:transform}
 .slot-fita>span{display:block;line-height:1.8;white-space:nowrap}
 .slot-janela.girando .slot-fita>span{filter:blur(1.2px);text-shadow:0 -.45em 0 #f8c05855,0 .45em 0 #f8c05855}
+.slot-borrao{position:absolute;left:0;right:0;top:0;display:none;flex-direction:column;align-items:center;filter:blur(1.4px);text-shadow:0 -.45em 0 #f8c05855,0 .45em 0 #f8c05855}
+.slot-borrao>span{display:block;line-height:1.8;white-space:nowrap}
+.slot-janela.girando-sempre .slot-borrao{display:flex;animation:slot-roda .55s linear infinite}
+.slot-janela.girando-sempre .slot-fita{visibility:hidden}
+@keyframes slot-roda{from{transform:translateY(-50%)}to{transform:translateY(0)}}
