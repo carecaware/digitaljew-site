@@ -7,6 +7,7 @@
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   // Novidades: notas das versões publicadas. O download fica na Área do Cliente.
   async function load(){
+    if(!$('release-list'))return;
     const vazio='<div class="empty-state">As novidades de cada versão aparecem aqui assim que forem publicadas.</div>';
     try{
       if(!api)throw new Error('sem configuração');
