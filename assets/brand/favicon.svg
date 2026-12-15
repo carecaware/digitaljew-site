@@ -5,16 +5,24 @@
   </defs>
   <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#fundo)"/>
   <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.3" fill="none" stroke="#58c0d0" stroke-opacity=".45" stroke-width="1.5"/>
-  <g fill="none" stroke="url(#ouro)" stroke-width="3" stroke-linecap="round">
-    <path d="M32 24V47"/>
-    <path d="M27 24a5 5 0 0 0 10 0"/>
-    <path d="M22 24a10 10 0 0 0 20 0"/>
-    <path d="M17 24a15 15 0 0 0 30 0"/>
-    <path d="M23.5 49.5h17"/>
+  <!-- menorá (um pouco menor e mais alta, para caber o DJ embaixo) -->
+  <g transform="translate(32 7.5) scale(.76) translate(-32 -13)">
+    <g fill="none" stroke="url(#ouro)" stroke-width="3.4" stroke-linecap="round">
+      <path d="M32 24V47"/>
+      <path d="M27 24a5 5 0 0 0 10 0"/>
+      <path d="M22 24a10 10 0 0 0 20 0"/>
+      <path d="M17 24a15 15 0 0 0 30 0"/>
+      <path d="M23.5 49.5h17"/>
+    </g>
+    <g fill="url(#ouro)">
+      <ellipse cx="17" cy="17.6" rx="2" ry="2.9"/><ellipse cx="22" cy="17.6" rx="2" ry="2.9"/><ellipse cx="27" cy="17.6" rx="2" ry="2.9"/>
+      <ellipse cx="32" cy="16.8" rx="2.2" ry="3.3"/>
+      <ellipse cx="37" cy="17.6" rx="2" ry="2.9"/><ellipse cx="42" cy="17.6" rx="2" ry="2.9"/><ellipse cx="47" cy="17.6" rx="2" ry="2.9"/>
+    </g>
   </g>
-  <g fill="url(#ouro)">
-    <ellipse cx="17" cy="17.6" rx="1.9" ry="2.8"/><ellipse cx="22" cy="17.6" rx="1.9" ry="2.8"/><ellipse cx="27" cy="17.6" rx="1.9" ry="2.8"/>
-    <ellipse cx="32" cy="16.8" rx="2.1" ry="3.2"/>
-    <ellipse cx="37" cy="17.6" rx="1.9" ry="2.8"/><ellipse cx="42" cy="17.6" rx="1.9" ry="2.8"/><ellipse cx="47" cy="17.6" rx="1.9" ry="2.8"/>
+  <!-- D e J desenhados (não dependem de fonte instalada) -->
+  <g fill="none" stroke="url(#ouro)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21.5 43.5v12h3.6a6 6 0 0 0 0-12z"/>
+    <path d="M36 43.5h7M41 43.5v8.2a3.8 3.8 0 0 1-7.6 0.6"/>
   </g>
 </svg>
