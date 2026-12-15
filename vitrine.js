@@ -25,6 +25,7 @@
     trilho.addEventListener('click', function (e) { if (e.target.classList.contains('galeria-slide')) fecha(); });
     var t = 0;
     trilho.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(function () { marca(Math.round(trilho.scrollLeft / trilho.clientWidth)); }, 60); }, { passive: true });
+    addEventListener('resize', function () { if (gal.classList.contains('aberta')) posSetas(); });
     document.addEventListener('keydown', function (e) {
       if (!gal.classList.contains('aberta')) return;
       if (e.key === 'Escape') { e.preventDefault(); fecha(); }
@@ -36,6 +37,16 @@
     atual = Math.max(0, Math.min(TELAS.length - 1, i));
     [].forEach.call(pontos.children, function (b, k) { b.classList.toggle('on', k === atual); b.setAttribute('aria-current', k === atual ? 'true' : 'false'); });
     setaA.disabled = atual === 0; setaP.disabled = atual === TELAS.length - 1;
+    posSetas();
+  }
+  // setas coladas na imagem (18 px de cada lado), sem sair da tela
+  function posSetas() {
+    var sl = trilho.children[atual], img = sl && sl.querySelector('img'); if (!img || !img.offsetWidth) return;
+    var ri = img.getBoundingClientRect(), rs = sl.getBoundingClientRect(), rg = gal.getBoundingClientRect();
+    var esq = ri.left - rs.left, dir = esq + ri.width, w = setaA.offsetWidth || 46, folga = 18;
+    setaA.style.left = Math.max(16, esq - folga - w) + 'px';
+    setaP.style.left = Math.min(rg.width - 16 - w, dir + folga) + 'px'; setaP.style.right = 'auto';
+    setaA.style.top = setaP.style.top = (ri.top - rg.top + ri.height / 2) + 'px';
   }
   function vai(i, instantaneo) {
     i = Math.max(0, Math.min(TELAS.length - 1, i));
@@ -51,6 +62,7 @@
     }).join('');
     pontos.innerHTML = TELAS.map(function (t, k) { return '<button type="button" aria-label="' + t[1] + '"></button>'; }).join('');
     [].forEach.call(pontos.children, function (b, k) { b.addEventListener('click', function () { vai(k); }); });
+    [].forEach.call(trilho.querySelectorAll('img'), function (im) { im.addEventListener('load', posSetas); });
     voltarFoco = botao;
     document.documentElement.classList.add('galeria-on');
     gal.classList.add('aberta');
