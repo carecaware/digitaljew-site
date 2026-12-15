@@ -3,23 +3,22 @@
    (uma vez só), então os triângulos sobem e descem com as ondas. Embaixo a malha passa das bordas (sem cantos
    vazios); para o fundo/alto, os pontos ficam menores e vão sumindo.
    Só anima enquanto a seção está na tela; para quem reduz animações, fica parada. */
-(function () {
-  var cv = document.querySelector('.nuvem-malha'); if (!cv) return;
+function iniciaMalha(cv, extende) {
   var sec = cv.parentElement, ctx = cv.getContext('2d'), W = 0, H = 0, HS = 0, EX = 0, dpr = 1, rodando = false, naTela = false, P = [], L = [], CA = null;
   var parado = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var COR = '88,192,208', Z0 = .92, Z1 = 4.6;
   function tamanho() {
     // a malha passa do fim da seção e entra na seguinte (downloads), sumindo aos poucos lá dentro
-    var prox = sec.nextElementSibling;
+    var prox = extende ? sec.nextElementSibling : null;
     dpr = Math.min(window.devicePixelRatio || 1, 2); W = sec.clientWidth; HS = sec.clientHeight;
     EX = prox ? Math.round(Math.min(prox.offsetHeight * .7, W < 700 ? 520 : 460)) : 0; H = HS + EX;
     cv.style.height = H + 'px';
     // área dos cards: ali a malha fica quase apagada, para não poluir o texto
-    var li = sec.querySelector('.nuvem-lista'), rs = sec.getBoundingClientRect();
+    var li = extende && sec.querySelector('.nuvem-lista'), rs = sec.getBoundingClientRect();
     if (li) { var rl = li.getBoundingClientRect(); CA = [rl.left - rs.left, rl.top - rs.top, rl.right - rs.left, rl.bottom - rs.top]; } else CA = null;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     // pontos no terreno: X de um lado ao outro (passando das bordas), Z = profundidade (perto embaixo, longe em cima)
-    var n = W < 700 ? 70 : 110; P = [];
+    var n = extende ? (W < 700 ? 70 : 110) : Math.max(40, Math.min(90, Math.round(W / 6))); P = [];
     for (var i = 0; i < n; i++) {
       var w = Math.pow(Math.random(), 1.35), Z = Z0 + w * (Z1 - Z0), larg = 2.3 + w * 3.2;   // mais pontos perto (embaixo)
       P.push({ X: (Math.random() * 2 - 1) * larg, Z: Z, w: w, r: Math.random() < .12 ? 2.4 : 1.5 });
@@ -43,7 +42,7 @@
     }
     // transição suave: começa a clarear um pouco antes do fim da seção e some aos poucos ao longo da seção seguinte
     var ini = HS - EX * .3, fim = HS + EX * .95;
-    for (i = 0; i < n; i++) { var y = S[i][1], k = (y - ini) / (fim - ini); k = k <= 0 ? 0 : k >= 1 ? 1 : k; S[i][3] = 1 - k * k * (3 - 2 * k);
+    for (i = 0; i < n; i++) { var y = S[i][1], k = fim > ini ? (y - ini) / (fim - ini) : 0; k = k <= 0 ? 0 : k >= 1 ? 1 : k; S[i][3] = 1 - k * k * (3 - 2 * k);
       if (CA) {   // perto/dentro dos cards: some quase tudo (sobra 8%), voltando ao normal 90px fora
         var ox = Math.max(CA[0] - S[i][0], 0, S[i][0] - CA[2]), oy = Math.max(CA[1] - y, 0, y - CA[3]), m = Math.min(1, Math.sqrt(ox * ox + oy * oy) / 90);
         S[i][3] *= .08 + .92 * m * m * (3 - 2 * m);
@@ -72,4 +71,8 @@
   if (window.ResizeObserver) new ResizeObserver(refaz).observe(sec);
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { naTela = es[0].isIntersecting; if (naTela) liga(); }).observe(sec); else naTela = true;
   document.addEventListener('visibilitychange', function () { if (!document.hidden && naTela) liga(); });
+}
+(function () {
+  var a = document.querySelector('.nuvem-malha'); if (a) iniciaMalha(a, true);   // seção da nuvem (passa para a seção seguinte)
+  var b = document.querySelector('.cad-malha canvas'); if (b) iniciaMalha(b, false);   // cadastro: só dentro do quadro
 })();

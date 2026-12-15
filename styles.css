@@ -545,7 +545,7 @@ html[data-passo="entrar"] .step[data-step="entrar"]{display:block!important}
 .fat-nota{margin:16px 0 0;font-size:11.5px;color:#c9b48a;font-style:italic}
 .fat-arte{position:relative;aspect-ratio:1/1;width:100%;max-width:560px;justify-self:center}
 .fat-grafico{display:block;width:100%;height:100%}
-.fat-label{position:absolute;left:0;right:0;top:100%;margin-top:6px}.fat-arte{margin-bottom:30px}
+.fat-label{position:absolute;left:12%;right:0;top:100%;margin-top:6px}.fat-arte{margin-bottom:30px}
 @media(max-width:860px){.fat-wrap{grid-template-columns:1fr;gap:28px}.fat-arte{max-width:440px}}
 @media(max-width:650px){.fat-wrap{padding-top:40px}.fat-divisor{margin-top:48px}}
 
@@ -723,3 +723,9 @@ html.galeria-on{overflow:hidden}
 .slot-janela.girando-sempre .slot-borrao{display:flex;animation:slot-roda .55s linear infinite}
 .slot-janela.girando-sempre .slot-fita{visibility:hidden}
 @keyframes slot-roda{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+
+/* cadastro: malha da nuvem embaixo do "Crie sua conta" (nuvem-malha.js) */
+.cad-malha{position:relative;height:clamp(220px,32vw,340px);margin-top:26px;max-width:520px;
+  -webkit-mask:radial-gradient(ellipse 75% 85% at 50% 55%,#000 45%,transparent 100%);mask:radial-gradient(ellipse 75% 85% at 50% 55%,#000 45%,transparent 100%)}
+.cad-malha canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+@media(max-width:850px){.cad-malha{height:200px;margin-top:10px}}

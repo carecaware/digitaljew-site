@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a6a96"/><stop offset="1" stop-color="#16324c"/></linearGradient>
+    <linearGradient id="ouro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98a"/><stop offset="1" stop-color="#e9a83a"/></linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#fundo)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.3" fill="none" stroke="#58c0d0" stroke-opacity=".45" stroke-width="1.5"/>
+  <g fill="none" stroke="url(#ouro)" stroke-width="3" stroke-linecap="round">
+    <path d="M32 24V47"/>
+    <path d="M27 24a5 5 0 0 0 10 0"/>
+    <path d="M22 24a10 10 0 0 0 20 0"/>
+    <path d="M17 24a15 15 0 0 0 30 0"/>
+    <path d="M23.5 49.5h17"/>
+  </g>
+  <g fill="url(#ouro)">
+    <ellipse cx="17" cy="17.6" rx="1.9" ry="2.8"/><ellipse cx="22" cy="17.6" rx="1.9" ry="2.8"/><ellipse cx="27" cy="17.6" rx="1.9" ry="2.8"/>
+    <ellipse cx="32" cy="16.8" rx="2.1" ry="3.2"/>
+    <ellipse cx="37" cy="17.6" rx="1.9" ry="2.8"/><ellipse cx="42" cy="17.6" rx="1.9" ry="2.8"/><ellipse cx="47" cy="17.6" rx="1.9" ry="2.8"/>
+  </g>
+</svg>

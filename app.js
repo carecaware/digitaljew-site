@@ -113,3 +113,17 @@
     document.addEventListener('pointerleave', function () { ev = null; solta(); });
   });
 })();
+
+/* "Produto" no cabeçalho: leva até "01 / NOSSO PRODUTO" a poucos pixels do topo da tela
+   (também quando se chega de outra página com index.html#produto) */
+(function () {
+  var alvo = document.querySelector('#produto .kicker'); if (!alvo) return;
+  function vai(suave) { scrollTo({ top: alvo.getBoundingClientRect().top + scrollY - 10, behavior: suave && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); }
+  [].forEach.call(document.querySelectorAll('.nav a[href="#produto"]'), function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault(); vai(true); history.replaceState(null, '', '#produto');
+      var n = document.querySelector('.nav'); if (n && n.classList.contains('open')) { n.classList.remove('open'); var t = document.querySelector('.menu-toggle'); if (t) t.setAttribute('aria-expanded', 'false'); }
+    });
+  });
+  if (location.hash === '#produto') addEventListener('load', function () { setTimeout(function () { vai(false); }, 60); });
+})();

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#182838">
 <meta name="description" content="Crie sua conta na DigitalJew Software.">
 <title>Cadastro · DigitalJew Software</title>
-<link rel="icon" type="image/png" href="assets/brand/digitaljew-logo.png">
+<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml"><link rel="icon" href="assets/brand/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/Manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/DMMono-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
@@ -21,7 +21,7 @@ if(location.hash==="#entrar")document.documentElement.setAttribute("data-passo",
   <div class="signup-intro">
     <div class="kicker drop" style="--i:0">ÁREA DO CLIENTE</div>
     <h1 class="drop" style="--i:1">Crie sua conta.<br><span>Leva um minuto.</span></h1>
-    <p class="drop" style="--i:2">Com o cadastro você recebe novidades do BarFácil, acompanha suas licenças e fala com a gente mais rápido.</p>
+    <p class="drop" style="--i:2">Com o cadastro você recebe novidades do BarFácil, acompanha suas licenças e fala com a gente mais rápido.</p><div class="cad-malha" aria-hidden="true"><canvas></canvas></div>
   </div>
 
   <div class="signup-card">
@@ -152,5 +152,6 @@ if(location.hash==="#entrar")document.documentElement.setAttribute("data-passo",
 <script src="vendor/supabase-js-2.117.3.min.js"></script>
 <script src="conta.js"></script>
 <script src="cadastro.js"></script>
-<script src="cabecalho.js"></script></body>
+<script src="cabecalho.js"></script><script src="nuvem-malha.js"></script>
+</body>
 </html>
