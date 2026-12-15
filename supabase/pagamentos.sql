@@ -13,12 +13,13 @@
 --  - O servidor cobra pelos preços desta tabela (o site mostra os mesmos).
 
 create table if not exists precos (
-  chave text primary key,            -- basica | premium | garcom
+  chave text primary key,            -- basica | premium | garcom (aparelho extra na Premium) | garcom_basica
   valor numeric(10,2) not null,
   descricao text not null
 );
 insert into precos (chave, valor, descricao) values
-  ('basica', 80.00, 'BarFácil Básica'), ('premium', 120.00, 'BarFácil Premium'), ('garcom', 20.00, 'Aparelho de garçom')
+  ('basica', 15.90, 'BarFácil Básica'), ('premium', 29.90, 'BarFácil Premium'),
+  ('garcom', 12.90, 'Aparelho de garçom'), ('garcom_basica', 9.90, 'Aparelho de garçom')
 on conflict (chave) do nothing;
 alter table precos enable row level security;
 drop policy if exists "todos leem precos" on precos;
@@ -116,7 +117,8 @@ language sql stable security definer set search_path = public as $$
   from l
   union all
   select l.id, l.aux_vagas || ' aparelho' || case when l.aux_vagas > 1 then 's' else '' end || ' de garçom · •••• ' || right(l.license_key, 4),
-    l.aux_vagas * (select valor from precos where chave = 'garcom')
+    l.aux_vagas * coalesce((select valor from precos where chave = case when l.tier = 'premium' and (l.downgrade_at is null or l.downgrade_at > now()) then 'garcom' else 'garcom_basica' end),
+                           (select valor from precos where chave = 'garcom'))
   from l where l.aux_vagas > 0;
 $$;
 revoke all on function itens_mensalidade(uuid) from public, anon, authenticated;

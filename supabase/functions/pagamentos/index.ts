@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
       mensal = P[plano].valor;
     } else {
       const qtd = Math.max(1, Math.min(10, parseInt(body.quantidade, 10) || 1));
-      const { data: lic } = await sb.from("licenses").select("id, license_key, cliente_id, cobranca_asaas, revoked, cancelada_ate, expires_at")
+      const { data: lic } = await sb.from("licenses").select("id, license_key, cliente_id, cobranca_asaas, revoked, cancelada_ate, expires_at, tier, downgrade_at")
         .eq("id", body.licenca_id).maybeSingle();
       if (!lic || lic.cliente_id !== user.id || lic.revoked) return json({ ok: false, motivo: "licenca", mensagem: "Licença não encontrada." });
       if (lic.cancelada_ate || (lic.expires_at && Date.parse(lic.expires_at) < Date.now()))
@@ -67,7 +67,9 @@ Deno.serve(async (req) => {
         return json({ ok: false, motivo: "licenca_manual", mensagem: "Esta licença não é cobrada pelo site. Fale com a gente pelo WhatsApp para adicionar aparelhos." });
       dados = { licenca_id: lic.id, quantidade: qtd };
       descricao = `${qtd} aparelho${qtd > 1 ? "s" : ""} de garçom · licença •••• ${String(lic.license_key).slice(-4)}`;
-      mensal = P.garcom.valor * qtd;
+      // o aparelho extra custa conforme o plano da licença (Premium ou Básica)
+      const premium = lic.tier === "premium" && (!lic.downgrade_at || Date.parse(lic.downgrade_at) > Date.now());
+      mensal = (premium ? P.garcom : (P.garcom_basica || P.garcom)).valor * qtd;
     }
 
     // cliente na Asaas (o CPF/CNPJ é pedido só na primeira compra)

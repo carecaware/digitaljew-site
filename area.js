@@ -76,10 +76,12 @@
   }
 
   /* ---------- aparelhos de garçom (vagas pagas por licença) ---------- */
+  // aparelho extra: um preço na Premium e outro na Básica
+  const precoGarcom = l => l && l.plano === 'premium' ? PRECOS.aparelho_extra : (PRECOS.aparelho_extra_basica != null ? PRECOS.aparelho_extra_basica : PRECOS.aparelho_extra);
   const podeGarcom = l => l.plano !== 'teste' && l.situacao === 'ativa';
   function blocoGarcons(l) {
     if (!podeGarcom(l) && !l.aux_vagas) return '';
-    const preco = PRECOS.aparelho_extra != null ? ` (+ ${reais(PRECOS.aparelho_extra)}/mês)` : '';
+    const pg = precoGarcom(l), preco = pg != null ? ` (+ ${reais(pg)}/mês)` : '';
     return `<div class="plan-garcons"><span>Aparelhos de garçom: <b>${l.aux_em_uso || 0} de ${l.aux_vagas || 0}</b> em uso</span>`
       + (podeGarcom(l) ? `<button type="button" class="link-button" data-garcom="${esc(l.id)}">+ Adicionar aparelho de garçom${esc(preco)}</button>` : '') + '</div>';
   }
@@ -236,12 +238,14 @@
   let compra = null, focoAntesCompra = null;
   function mostrarPrecos() {
     document.querySelectorAll('[data-preco]').forEach(el => { const v = PRECOS[el.dataset.preco]; el.textContent = v != null ? `${reais(v)} por mês` : 'Valor mensal a definir'; });
-    if (PRECOS.aparelho_extra != null) $('preco-extra').textContent = `Cada aparelho de garçom no mesmo estabelecimento: + ${reais(PRECOS.aparelho_extra)} por mês.`;
+    if (PRECOS.aparelho_extra != null) $('preco-extra').textContent = PRECOS.aparelho_extra_basica != null
+      ? `Cada aparelho de garçom no mesmo estabelecimento: + ${reais(PRECOS.aparelho_extra_basica)} por mês na Básica ou + ${reais(PRECOS.aparelho_extra)} por mês na Premium.`
+      : `Cada aparelho de garçom no mesmo estabelecimento: + ${reais(PRECOS.aparelho_extra)} por mês.`;
   }
   mostrarPrecos();
   // os preços cobrados são os do banco (tabela precos); o config.js fica só de reserva
   sb.from('precos').select('chave, valor').then(({ data }) => {
-    (data || []).forEach(r => { PRECOS[r.chave === 'garcom' ? 'aparelho_extra' : r.chave] = Number(r.valor); });
+    (data || []).forEach(r => { PRECOS[r.chave === 'garcom' ? 'aparelho_extra' : r.chave === 'garcom_basica' ? 'aparelho_extra_basica' : r.chave] = Number(r.valor); });
     mostrarPrecos(); resumoAdquirir();
   });
   function abrirAdquirir(estabId) {
@@ -289,7 +293,7 @@
   }
   function resumoGarcom() {
     const l = compraGarcom && licencas.find(x => x.id === compraGarcom.licenca); if (!l) return;
-    const qtd = Math.max(1, Math.min(10, parseInt(fg.quantidade.value, 10) || 1)), unit = PRECOS.aparelho_extra;
+    const qtd = Math.max(1, Math.min(10, parseInt(fg.quantidade.value, 10) || 1)), unit = precoGarcom(l);
     if (unit == null) return ($('garcom-resumo').innerHTML = 'Valor mensal a definir.');
     const mensal = unit * qtd, p = l.proxima_cobranca ? proporcional(l.proxima_cobranca, mensal) : null;
     $('garcom-resumo').innerHTML = `<b>${reais(mensal)} por mês</b> a mais na sua fatura${l.proxima_cobranca ? `, a partir de ${esc(dataLonga(l.proxima_cobranca))}` : ''}.<br>`
