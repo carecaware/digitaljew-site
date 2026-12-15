@@ -19,7 +19,7 @@ create table if not exists precos (
 );
 insert into precos (chave, valor, descricao) values
   ('basica', 15.90, 'BarFácil Básica'), ('premium', 29.90, 'BarFácil Premium'),
-  ('garcom', 12.90, 'Aparelho de garçom'), ('garcom_basica', 9.90, 'Aparelho de garçom')
+  ('garcom', 12.90, 'Aparelho de garçom'), ('garcom_basica', 7.90, 'Aparelho de garçom')
 on conflict (chave) do nothing;
 alter table precos enable row level security;
 drop policy if exists "todos leem precos" on precos;
