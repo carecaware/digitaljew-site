@@ -94,6 +94,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function inicio_cobranca(licenses) from public, anon, authenticated;
 
+-- anual-upgrade.sql substitui esta função (com o ciclo mensal/anual): se rodar este arquivo de novo, rode aquele depois.
 drop function if exists minhas_licencas();
 create function minhas_licencas()
 returns table (

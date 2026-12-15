@@ -18,7 +18,7 @@ create table if not exists precos (
   descricao text not null
 );
 insert into precos (chave, valor, descricao) values
-  ('basica', 15.90, 'BarFácil Básica'), ('premium', 29.90, 'BarFácil Premium'),
+  ('basica', 15.90, 'BarFácil Básica'), ('premium', 34.90, 'BarFácil Premium'),
   ('garcom', 12.90, 'Aparelho de garçom'), ('garcom_basica', 7.90, 'Aparelho de garçom')
 on conflict (chave) do nothing;
 alter table precos enable row level security;

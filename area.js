@@ -57,11 +57,16 @@
       dataRotulo = 'Próxima cobrança';
       dataValor = encerrada ? '—' : l.proxima_cobranca ? dataLonga(l.proxima_cobranca) : 'Começa quando o app for ativado';
     }
-    const preco = encerrada || l.situacao === 'cancelada' ? null : teste ? 'Grátis durante o teste' : PRECOS[l.plano] != null ? reais(PRECOS[l.plano]) : null;
+    const vPlano = PRECOS[(l.volta_para_basica_em ? 'basica' : l.plano) + sufixo(l)];
+    const preco = encerrada || l.situacao === 'cancelada' ? null : teste ? 'Grátis durante o teste' : vPlano != null ? `${reais(vPlano)} por ${porPeriodo(l)}` : null;
     const aviso = l.situacao === 'cancelada'
       ? `<p class="plan-note">Assinatura cancelada. Você ainda pode usar o BarFácil até <strong>${esc(dataLonga(l.cancelada_ate))}</strong>; depois disso o app para de funcionar. Mudou de ideia? Dá para reverter até essa data.</p>`
       : l.volta_para_basica_em
       ? `<p class="plan-note">Você pediu para voltar à versão Básica. O Premium vale até ${esc(dataLonga(l.volta_para_basica_em))}; depois disso o app passa para a Básica.</p>`
+      : l.anual_desde
+      ? `<p class="plan-note">Troca marcada: a partir de <strong>${esc(dataLonga(l.anual_desde + 'T12:00:00'))}</strong>, esta licença passa para o plano anual (${esc(reais(valorAnualLic(l)))} por ano, 12 meses pelo preço de 10).</p>`
+      : l.mensal_desde
+      ? `<p class="plan-note">Troca marcada: quando o ano pago acabar, em <strong>${esc(dataLonga(l.mensal_desde + 'T12:00:00'))}</strong>, esta licença volta para o plano mensal e entra na sua fatura mensal.</p>`
       : l.situacao === 'teste_encerrado' ? '<p class="plan-note">Seu período de teste terminou. Fale com a gente para continuar usando o BarFácil.</p>'
       : l.situacao === 'expirada' ? '<p class="plan-note">Esta licença expirou. Fale com a gente para renovar.</p>' : '';
     return `<article class="plan-card plan-${esc(l.plano)}${encerrada ? ' plan-off' : ''}${l.situacao === 'cancelada' ? ' plan-cancelada' : ''}">
@@ -70,31 +75,42 @@
       <dl class="plan-meta${preco ? '' : ' two'}">
         <div><dt>Versão do app</dt><dd>${esc(PLATAFORMAS[l.plataforma] || l.plataforma || '—')}</dd></div>
         <div><dt>${dataRotulo}</dt><dd>${esc(dataValor)}</dd></div>
-        ${preco ? `<div><dt>Valor mensal</dt><dd>${esc(preco)}</dd></div>` : ''}
+        ${preco ? `<div><dt>${teste ? 'Valor' : l.ciclo === 'anual' ? 'Plano anual' : 'Plano mensal'}</dt><dd>${esc(preco)}</dd></div>` : ''}
       </dl>${aviso}${l.estabelecimento_id && nomeEstab(l.estabelecimento_id) ? `<p class="plan-estab">Estabelecimento: <a href="#estabelecimentos" data-view="estabelecimentos">${esc(nomeEstab(l.estabelecimento_id))}</a></p>` : ''}${blocoGarcons(l)}${acoesLicenca(l)}
     </article>`;
   }
 
   /* ---------- aparelhos de garçom (vagas pagas por licença) ---------- */
   // aparelho extra: um preço na Premium e outro na Básica
-  const precoGarcom = l => l && l.plano === 'premium' ? PRECOS.aparelho_extra : (PRECOS.aparelho_extra_basica != null ? PRECOS.aparelho_extra_basica : PRECOS.aparelho_extra);
+  // (a volta para a Básica marcada já conta como Básica; licença anual usa o preço anual)
+  const premiumCobrado = l => l.plano === 'premium' && !l.volta_para_basica_em;
+  const sufixo = l => l && l.ciclo === 'anual' ? '_anual' : '';
+  const precoGarcom = l => { if (!l) return null; const v = PRECOS[(premiumCobrado(l) ? 'aparelho_extra' : 'aparelho_extra_basica') + sufixo(l)]; return v != null ? v : PRECOS.aparelho_extra; };
+  const porPeriodo = l => l && l.ciclo === 'anual' ? 'ano' : 'mês';
   const podeGarcom = l => l.plano !== 'teste' && l.situacao === 'ativa';
   function blocoGarcons(l) {
     if (!podeGarcom(l) && !l.aux_vagas) return '';
-    const pg = precoGarcom(l), preco = pg != null ? ` (+ ${reais(pg)}/mês)` : '';
+    const pg = precoGarcom(l), preco = pg != null ? ` (+ ${reais(pg)}/${porPeriodo(l)})` : '';
     return `<div class="plan-garcons"><span>Aparelhos de garçom: <b>${l.aux_em_uso || 0} de ${l.aux_vagas || 0}</b> em uso</span>`
       + (podeGarcom(l) ? `<button type="button" class="link-button" data-garcom="${esc(l.id)}">+ Adicionar aparelho de garçom${esc(preco)}</button>` : '') + '</div>';
   }
 
   function acoesLicenca(l) {
-    const chave = l.plano !== 'teste' ? `<button type="button" class="link-button" data-ver-chave="${esc(l.id)}">Ver chave</button>` : '';
-    if (l.situacao === 'cancelada') return `<div class="plan-acoes">${chave}<button type="button" class="link-button" data-reverter="${esc(l.id)}">Reverter cancelamento</button></div>`;
-    if (l.pode_cancelar) return `<div class="plan-acoes">${chave}<button type="button" class="link-button perigo" data-cancelar="${esc(l.id)}">Cancelar assinatura</button></div>`;
-    if (chave) return `<div class="plan-acoes">${chave}</div>`;
-    if (l.situacao === 'cancelada') return `<div class="plan-acoes"><button type="button" class="link-button" data-reverter="${esc(l.id)}">Reverter cancelamento</button></div>`;
-    if (l.pode_cancelar) return `<div class="plan-acoes"><button type="button" class="link-button perigo" data-cancelar="${esc(l.id)}">Cancelar assinatura</button></div>`;
-    return '';
+    const b = [];
+    if (l.plano !== 'teste') b.push(`<button type="button" class="link-button" data-ver-chave="${esc(l.id)}">Ver chave</button>`);
+    if (l.cobranca_site && l.situacao === 'ativa') {
+      if (l.volta_para_basica_em) b.push(`<button type="button" class="link-button" data-manter-premium="${esc(l.id)}">Continuar na Premium</button>`);
+      else if (l.plano === 'basica') b.push(`<button type="button" class="link-button destaque" data-upgrade="${esc(l.id)}">Mudar para a Premium</button>`);
+      if (l.anual_desde || l.mensal_desde) b.push(`<button type="button" class="link-button" data-ciclo="desfazer" data-lic="${esc(l.id)}">Desfazer troca de plano</button>`);
+      else b.push(`<button type="button" class="link-button" data-ciclo="${l.ciclo === 'anual' ? 'mensal' : 'anual'}" data-lic="${esc(l.id)}">${l.ciclo === 'anual' ? 'Mudar para o mensal' : 'Mudar para o anual'}</button>`);
+    }
+    if (l.situacao === 'cancelada') b.push(`<button type="button" class="link-button" data-reverter="${esc(l.id)}">Reverter cancelamento</button>`);
+    else if (l.pode_cancelar) b.push(`<button type="button" class="link-button perigo" data-cancelar="${esc(l.id)}">Cancelar assinatura</button>`);
+    return b.length ? `<div class="plan-acoes">${b.join('')}</div>` : '';
   }
+  // quanto a licença passa a custar por ano (plano + aparelhos de garçom)
+  const valorAnualLic = l => (PRECOS[(premiumCobrado(l) ? 'premium' : 'basica') + '_anual'] || 0) + (l.aux_vagas || 0) * (PRECOS[(premiumCobrado(l) ? 'aparelho_extra' : 'aparelho_extra_basica') + '_anual'] || 0);
+  const valorMensalLic = l => (PRECOS[premiumCobrado(l) ? 'premium' : 'basica'] || 0) + (l.aux_vagas || 0) * (PRECOS[premiumCobrado(l) ? 'aparelho_extra' : 'aparelho_extra_basica'] || 0);
 
   async function carregarAssinaturas() {
     const [r1, r2] = await Promise.all([sb.rpc('minhas_licencas'), sb.from('estabelecimentos').select('id, titulo, endereco, tipo, created_at').order('created_at')]);
@@ -237,15 +253,20 @@
   const ja = $('adquirir'), jaFundo = $('adquirir-fundo'), fa = $('form-adquirir');
   let compra = null, focoAntesCompra = null;
   function mostrarPrecos() {
-    document.querySelectorAll('[data-preco]').forEach(el => { const v = PRECOS[el.dataset.preco]; el.textContent = v != null ? `${reais(v)} por mês` : 'Valor mensal a definir'; });
-    if (PRECOS.aparelho_extra != null) $('preco-extra').textContent = PRECOS.aparelho_extra_basica != null
-      ? `Cada aparelho de garçom no mesmo estabelecimento: + ${reais(PRECOS.aparelho_extra_basica)} por mês na Básica ou + ${reais(PRECOS.aparelho_extra)} por mês na Premium.`
-      : `Cada aparelho de garçom no mesmo estabelecimento: + ${reais(PRECOS.aparelho_extra)} por mês.`;
+    const anualSel = !ja.hidden && fa.ciclo && fa.ciclo.value === 'anual';
+    document.querySelectorAll('[data-preco]').forEach(el => {
+      const an = el.closest('#form-adquirir') ? anualSel : false, v = PRECOS[el.dataset.preco + (an ? '_anual' : '')];
+      el.textContent = v != null ? `${reais(v)} por ${an ? 'ano' : 'mês'}` : 'Valor a definir';
+    });
+    const suf = anualSel ? '_anual' : '', per = anualSel ? 'ano' : 'mês';
+    if (PRECOS['aparelho_extra' + suf] != null) $('preco-extra').textContent = PRECOS['aparelho_extra_basica' + suf] != null
+      ? `Cada aparelho de garçom no mesmo estabelecimento: + ${reais(PRECOS['aparelho_extra_basica' + suf])} por ${per} na Básica ou + ${reais(PRECOS['aparelho_extra' + suf])} por ${per} na Premium.`
+      : `Cada aparelho de garçom no mesmo estabelecimento: + ${reais(PRECOS['aparelho_extra' + suf])} por ${per}.`;
   }
   mostrarPrecos();
   // os preços cobrados são os do banco (tabela precos); o config.js fica só de reserva
   sb.from('precos').select('chave, valor').then(({ data }) => {
-    (data || []).forEach(r => { PRECOS[r.chave === 'garcom' ? 'aparelho_extra' : r.chave === 'garcom_basica' ? 'aparelho_extra_basica' : r.chave] = Number(r.valor); });
+    (data || []).forEach(r => { PRECOS[r.chave.replace(/^garcom/, 'aparelho_extra')] = Number(r.valor); });
     mostrarPrecos(); resumoAdquirir();
   });
   function abrirAdquirir(estabId) {
@@ -253,8 +274,8 @@
     compra = { estabelecimento_id: est.id }; focoAntesCompra = document.activeElement;
     fa.reset(); msg($('aviso-adquirir'), '');
     $('adquirir-para').textContent = `Para ${est.titulo}. Escolha o plano, onde o app vai ser usado e como pagar.`;
-    prepararPagamento(fa); resumoAdquirir();
-    ja.hidden = false; jaFundo.hidden = false; document.body.classList.add('no-scroll');
+    prepararPagamento(fa);
+    ja.hidden = false; mostrarPrecos(); resumoAdquirir(); jaFundo.hidden = false; document.body.classList.add('no-scroll');
     fa.querySelector('input[name=plano]:checked').focus();
   }
   function fecharAdquirir() {
@@ -268,6 +289,11 @@
   // quanto paga agora: 1ª compra paga o mês; com mensalidade já ativa, só os dias até o vencimento
   function resumoAdquirir() {
     if (ja.hidden) return;
+    if (fa.ciclo && fa.ciclo.value === 'anual') {
+      const va = PRECOS[fa.plano.value + '_anual'], vm = PRECOS[fa.plano.value]; if (va == null) return ($('adquirir-resumo').textContent = '');
+      const renova = new Date(); renova.setFullYear(renova.getFullYear() + 1);
+      return ($('adquirir-resumo').innerHTML = `Agora: <b>${reais(va)}</b> pelos próximos 12 meses${vm ? ` (em vez de ${reais(vm * 12)} no mensal)` : ''}. Renova em ${esc(dataLonga(renova))} pelo mesmo valor; dá para voltar ao mensal no fim do ano.`);
+    }
     const v = PRECOS[fa.plano.value]; if (v == null) return ($('adquirir-resumo').textContent = '');
     const a = fatura && fatura.assinatura && fatura.assinatura.status === 'ativa' ? fatura.assinatura : null;
     if (!a) return ($('adquirir-resumo').innerHTML = `Agora: <b>${reais(v)}</b> (1º mês). Depois, ${reais(v)} por mês, sempre no mesmo dia.`);
@@ -275,10 +301,10 @@
     $('adquirir-resumo').innerHTML = `Entra na sua fatura do dia ${a.dia}: + <b>${reais(v)} por mês</b>.<br>`
       + (p.valor < 5 ? `Até lá: <b>cortesia</b> (valores abaixo de R$ 5,00 não são cobrados).` : `Agora: <b>${reais(p.valor)}</b>, só pelos ${p.dias} dias até o próximo vencimento.`);
   }
-  fa.addEventListener('change', resumoAdquirir);
+  fa.addEventListener('change', () => { mostrarPrecos(); resumoAdquirir(); });
   fa.addEventListener('submit', e => {
     e.preventDefault();
-    pagar({ tipo: 'licenca', estabelecimento_id: compra.estabelecimento_id, plano: fa.plano.value, plataforma: fa.plataforma.value }, fa, 'aviso-adquirir', fecharAdquirir);
+    pagar({ tipo: 'licenca', estabelecimento_id: compra.estabelecimento_id, plano: fa.plano.value, plataforma: fa.plataforma.value, ciclo: fa.ciclo ? fa.ciclo.value : 'mensal' }, fa, 'aviso-adquirir', fecharAdquirir);
   });
 
   /* ---------- adicionar aparelho de garçom (pagamento por Pix pela Asaas: integração depois) ---------- */
@@ -286,17 +312,12 @@
   // Agora paga só os dias até o próximo vencimento; abaixo de R$ 5,00 é cortesia.
   const jg = $('garcom'), jgFundo = $('garcom-fundo'), fg = $('form-garcom');
   let compraGarcom = null, focoAntesGarcom = null;
-  function proporcional(prox, valor) {
-    const fim = new Date(prox), ini = new Date(fim); ini.setMonth(ini.getMonth() - 1);
-    const total = (fim - ini) / 864e5, dias = Math.max(0, Math.min(total, Math.ceil((fim - Date.now()) / 864e5)));
-    return { dias, valor: Math.round(valor * dias / total * 100) / 100 };
-  }
   function resumoGarcom() {
     const l = compraGarcom && licencas.find(x => x.id === compraGarcom.licenca); if (!l) return;
     const qtd = Math.max(1, Math.min(10, parseInt(fg.quantidade.value, 10) || 1)), unit = precoGarcom(l);
     if (unit == null) return ($('garcom-resumo').innerHTML = 'Valor mensal a definir.');
-    const mensal = unit * qtd, p = l.proxima_cobranca ? proporcional(l.proxima_cobranca, mensal) : null;
-    $('garcom-resumo').innerHTML = `<b>${reais(mensal)} por mês</b> a mais na sua fatura${l.proxima_cobranca ? `, a partir de ${esc(dataLonga(l.proxima_cobranca))}` : ''}.<br>`
+    const mensal = unit * qtd, p = l.proxima_cobranca ? proporcional(mensal, l.proxima_cobranca, l.ciclo === 'anual' ? 12 : 1) : null;
+    $('garcom-resumo').innerHTML = `<b>${reais(mensal)} por ${porPeriodo(l)}</b> a mais ${l.ciclo === 'anual' ? 'na anuidade desta licença' : 'na sua fatura'}${l.proxima_cobranca ? `, a partir de ${esc(dataLonga(l.proxima_cobranca))}` : ''}.<br>`
       + (!p ? '' : p.valor < 5 ? `Até lá: <b>cortesia</b> (${p.dias} ${p.dias === 1 ? 'dia' : 'dias'}; valores abaixo de R$ 5,00 não são cobrados).`
         : `Agora: <b>${reais(p.valor)}</b>, só pelos ${p.dias} dias até o próximo vencimento.`);
     compraGarcom.quantidade = qtd; compraGarcom.agora = p ? (p.valor < 5 ? 0 : p.valor) : null;
@@ -323,6 +344,73 @@
   fg.addEventListener('submit', e => {
     e.preventDefault(); resumoGarcom();
     pagar({ tipo: 'garcom', licenca_id: compraGarcom.licenca, quantidade: compraGarcom.quantidade }, fg, 'aviso-garcom', fecharGarcom);
+  });
+
+  /* ---------- upgrade Básica → Premium: paga a diferença proporcional; libera depois do pagamento ---------- */
+  const ju = $('upgrade'), juFundo = $('upgrade-fundo'), fu = $('form-upgrade');
+  let compraUpgrade = null, focoAntesUpgrade = null;
+  function resumoUpgrade() {
+    const l = compraUpgrade && licencas.find(x => x.id === compraUpgrade); if (!l) return;
+    const suf = sufixo(l), per = porPeriodo(l), aux = l.aux_vagas || 0;
+    const dif = Math.round(((PRECOS['premium' + suf] - PRECOS['basica' + suf]) + aux * (PRECOS['aparelho_extra' + suf] - PRECOS['aparelho_extra_basica' + suf])) * 100) / 100;
+    if (!isFinite(dif)) return ($('upgrade-resumo').textContent = '');
+    const p = l.proxima_cobranca ? proporcional(dif, l.proxima_cobranca, l.ciclo === 'anual' ? 12 : 1) : null;
+    $('upgrade-resumo').innerHTML = `${l.ciclo === 'anual' ? 'Sua anuidade' : 'Sua fatura'} passa a ter <b>+ ${reais(dif)} por ${per}</b>${aux ? ` (Premium e ${aux} aparelho${aux > 1 ? 's' : ''} de garçom no preço da Premium)` : ''}${l.proxima_cobranca ? `, a partir de ${esc(dataLonga(l.proxima_cobranca))}` : ''}.<br>`
+      + (!p ? '' : p.valor < 5 ? `Até lá: <b>cortesia</b> (valores abaixo de R$ 5,00 não são cobrados). A Premium é liberada na hora.`
+        : `Agora: <b>${reais(p.valor)}</b>, só pelos ${p.dias} dias até o próximo vencimento. A Premium é liberada assim que o pagamento for confirmado.`);
+  }
+  function abrirUpgrade(id) {
+    const l = licencas.find(x => x.id === id); if (!l) return;
+    compraUpgrade = l.id; focoAntesUpgrade = document.activeElement;
+    fu.reset(); msg($('aviso-upgrade'), ''); prepararPagamento(fu);
+    $('upgrade-para').textContent = `Licença •••• ${l.final_chave}${l.estabelecimento_id && nomeEstab(l.estabelecimento_id) ? ' · ' + nomeEstab(l.estabelecimento_id) : ''}. Relatórios, fiado, metas, bilhar, cozinha e drinks, músicos e muito mais.`;
+    resumoUpgrade();
+    ju.hidden = false; juFundo.hidden = false; document.body.classList.add('no-scroll');
+    fu.querySelector('input[name=forma]:checked').focus();
+  }
+  function fecharUpgrade() {
+    if (ju.hidden) return;
+    ju.hidden = true; juFundo.hidden = true; document.body.classList.remove('no-scroll');
+    if (focoAntesUpgrade) focoAntesUpgrade.focus({ preventScroll: true });
+  }
+  ju.querySelector('[data-fechar-upgrade]').addEventListener('click', fecharUpgrade);
+  juFundo.addEventListener('click', fecharUpgrade);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharUpgrade(); });
+  fu.addEventListener('submit', e => { e.preventDefault(); pagar({ tipo: 'upgrade', licenca_id: compraUpgrade }, fu, 'aviso-upgrade', fecharUpgrade); });
+
+  /* ---------- continuar na Premium e trocar de plano (mensal ↔ anual) ---------- */
+  document.addEventListener('click', async e => {
+    const bu = e.target.closest('[data-upgrade]'), bm = e.target.closest('[data-manter-premium]'), bc = e.target.closest('[data-ciclo]');
+    if (bu) return abrirUpgrade(bu.dataset.upgrade);
+    if (!bm && !bc) return;
+    const id = bm ? bm.dataset.manterPremium : bc.dataset.lic, l = licencas.find(x => x.id === id); if (!l) return;
+    const onde = e.target.closest('[data-view="estabelecimentos"]') ? 'ok-estab' : 'ok-assinatura';
+    let corpo, conf, feito;
+    if (bm) {
+      corpo = { acao: 'manter_premium', licenca_id: id };
+      conf = { titulo: 'Continuar na Premium?', texto: `O pedido de volta para a Básica é desfeito e a licença •••• ${esc(l.final_chave)} continua na Premium, sem nenhuma cobrança agora.`, sim: 'Continuar na Premium' };
+      feito = 'Pronto! A licença continua na Premium.';
+    } else if (bc.dataset.ciclo === 'anual') {
+      const va = valorAnualLic(l), vm = valorMensalLic(l);
+      corpo = { acao: 'trocar_ciclo', licenca_id: id, para: 'anual' };
+      conf = { titulo: 'Mudar para o plano anual?', texto: `A partir do próximo vencimento${l.proxima_cobranca ? `, em <strong>${esc(dataLonga(l.proxima_cobranca))}</strong>` : ''}, a licença •••• ${esc(l.final_chave)} sai da fatura mensal e passa a ser cobrada uma vez por ano: <strong>${esc(reais(va))}</strong> (12 meses pelo preço de 10${vm ? `; no mensal seriam ${esc(reais(vm * 12))}` : ''}). Nada é cobrado agora. Depois de pago, o valor anual não é devolvido se você cancelar; a licença funciona até o fim do ano.`, sim: 'Mudar para o anual' };
+      feito = 'Troca marcada! A partir do próximo vencimento, esta licença passa para o plano anual.';
+    } else if (bc.dataset.ciclo === 'mensal') {
+      corpo = { acao: 'trocar_ciclo', licenca_id: id, para: 'mensal' };
+      conf = { titulo: 'Voltar para o plano mensal?', texto: `A licença •••• ${esc(l.final_chave)} continua no anual até o fim do ano já pago${l.proxima_cobranca ? `, em <strong>${esc(dataLonga(l.proxima_cobranca))}</strong>` : ''}. Depois disso, a anuidade não é renovada e a licença entra na sua fatura mensal: <strong>${esc(reais(valorMensalLic(l)))} por mês</strong>. Se a sua fatura mensal vencer alguns dias depois, esses dias ficam sem custo.`, sim: 'Voltar para o mensal' };
+      feito = 'Troca marcada! No fim do ano pago, esta licença volta para o plano mensal.';
+    } else {
+      corpo = { acao: 'trocar_ciclo', licenca_id: id, para: 'desfazer' };
+      conf = { titulo: 'Desfazer a troca de plano?', texto: `A licença •••• ${esc(l.final_chave)} continua no plano ${l.ciclo === 'anual' ? 'anual' : 'mensal'}, como está hoje.`, sim: 'Desfazer troca' };
+      feito = 'Troca desfeita. Nada muda na sua cobrança.';
+    }
+    if (!(await confirmar({ ...conf, nao: 'Voltar' }))) return;
+    const btn = bm || bc; busy(btn, true, 'Salvando…');
+    const { data, error } = await sb.functions.invoke('pagamentos', { body: corpo });
+    busy(btn, false);
+    if (error || !data || !data.ok) { console.error(error || data); return avisar((data && data.mensagem) || 'Não foi possível salvar agora. Tente de novo em instantes.', onde); }
+    await Promise.all([carregarAssinaturas(), carregarFatura()]);
+    avisar(feito, onde);
   });
 
   /* ---------- pagamentos (Asaas): Pix com QR Code aqui; cartão na página segura da Asaas ---------- */
@@ -352,7 +440,10 @@
     temCadastroAsaas = true;
     if (data.cortesia) {
       fechar(); await Promise.all([carregarAssinaturas(), carregarFatura()]);
-      return avisar(`Pronto! Liberado sem custo até o próximo vencimento (cortesia). A partir dele, entra na sua fatura: + ${reais(data.mensal)} por mês.`, telaAtual === 'estabelecimentos' ? 'ok-estab' : 'ok-assinatura');
+      const per = corpo.tipo !== 'licenca' && (licencas.find(x => x.id === corpo.licenca_id) || {}).ciclo === 'anual' ? 'ano' : 'mês';
+      return avisar(corpo.tipo === 'upgrade'
+        ? `Pronto! A Premium já está liberada, sem custo até o próximo vencimento (cortesia). A partir dele: + ${reais(data.mensal)} por ${per}. No app, a Premium aparece na próxima checagem da licença.`
+        : `Pronto! Liberado sem custo até o próximo vencimento (cortesia). A partir dele, entra na sua fatura: + ${reais(data.mensal)} por ${per}.`, telaAtual === 'estabelecimentos' ? 'ok-estab' : 'ok-assinatura');
     }
     if (corpo.forma === 'CREDIT_CARD') { location.href = data.link; return; }
     fechar(); abrirPix(data);
@@ -402,7 +493,7 @@
   }
   function renderFatura() {
     const f = fatura, box = $('fatura');
-    if (!f || (!f.assinatura && !(f.historico || []).length)) return (box.innerHTML = '');
+    if (!f || (!f.assinatura && !(f.historico || []).length && !(f.anuais || []).length)) return (box.innerHTML = '');
     const a = f.assinatura && f.assinatura.status === 'ativa' ? f.assinatura : null;
     const itens = (f.itens || []).map(i => `<li><span>${esc(i.descricao)}</span><b>${reais(i.valor)}</b></li>`).join('');
     const hist = (f.historico || []).map(h => `<li><span>${esc(dataCurta(h.pago_em || h.vencimento))} · ${esc(h.descricao)}</span>`
@@ -412,13 +503,19 @@
       ${a ? `<h2>Próxima fatura <span>${reais(f.total)}</span></h2><p class="plan-estab">Vence em ${esc(dataLonga(a.vencimento + 'T12:00:00'))} · todo dia ${a.dia}${a.forma === 'PIX' ? '. O Pix chega por e-mail alguns dias antes.' : '. Cobrada sozinha no cartão.'}</p>
         <ul class="fat-itens">${itens}</ul>` : '<p class="plan-estab">Nenhuma mensalidade ativa no momento.</p>'}
       ${hist ? `<details class="fat-hist"><summary>Pagamentos anteriores</summary><ul>${hist}</ul></details>` : ''}
-    </article>`;
+    </article>${(f.anuais || []).map(an => `<article class="plan-card fatura-card">
+      <div class="plan-top"><span class="plan-label">ANUIDADE · LICENÇA •••• ${esc(an.final_chave)}</span><span class="plan-status status-ativa">${an.forma === 'CREDIT_CARD' ? 'Cartão de crédito' : 'Pix'}</span></div>
+      <h2>Próxima anuidade <span>${reais(an.valor)}</span></h2><p class="plan-estab">Vence em ${esc(dataLonga(an.vencimento + 'T12:00:00'))}${an.forma === 'PIX' ? '. O Pix chega por e-mail alguns dias antes.' : '. Cobrada sozinha no cartão.'}</p>
+      <ul class="fat-itens">${(an.itens || []).map(i => `<li><span>${esc(i.descricao)}</span><b>${reais(i.valor)}</b></li>`).join('')}</ul>
+    </article>`).join('')}`;
   }
-  function proporcional(mensal, venc) {
-    const fim = new Date(venc + 'T12:00:00Z'), ini = new Date(fim); ini.setUTCMonth(ini.getUTCMonth() - 1);
-    const hoje = new Date(new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10) + 'T12:00:00Z');
+  // valor proporcional de hoje até o vencimento (meses = tamanho do período: 1 mensal, 12 anual)
+  function diaSP(d) { return /^\d{4}-\d\d-\d\d$/.test(String(d)) ? String(d) : new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(d)); }
+  function proporcional(valor, venc, meses = 1) {
+    const fim = new Date(diaSP(venc) + 'T12:00:00Z'), ini = new Date(fim); ini.setUTCMonth(ini.getUTCMonth() - meses);
+    const hoje = new Date(diaSP(Date.now()) + 'T12:00:00Z');
     const ciclo = Math.round((fim - ini) / 864e5), dias = Math.max(0, Math.min(ciclo, Math.round((fim - hoje) / 864e5)));
-    return { dias, valor: Math.round(mensal * dias / ciclo * 100) / 100 };
+    return { dias, valor: Math.round(valor * dias / ciclo * 100) / 100 };
   }
   // voltou da página de pagamento do cartão
   (function voltaDoCartao() {

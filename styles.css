@@ -79,6 +79,7 @@
 .link-button{background:none;border:0;padding:0;color:var(--cyan);font:700 12.5px var(--sans);cursor:pointer;text-align:left}
 .link-button:hover{text-decoration:underline}
 .link-button.muted{color:#8fa3b3;font-weight:600;margin-top:14px;display:inline-block}
+.link-button.destaque{color:#e8b84b}
 .resend{margin:20px 0 0;font-size:12.5px;color:var(--muted)}
 .done{text-align:center}
 .done-mark{font-size:38px;color:var(--gold);margin-bottom:8px}
@@ -268,7 +269,7 @@ input[type=password]::-ms-reveal,input[type=password]::-ms-clear{display:none}
 
 /* Janela "Esqueci a senha" */
 .modal-fundo{position:fixed;inset:0;background:#0a1520c4;z-index:50}
-.modal{position:fixed;z-index:51;top:50%;left:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 32px));background:var(--panel);border:1px solid #58c0d059;padding:34px 30px 28px;box-shadow:0 30px 80px #0009}
+.modal{position:fixed;z-index:51;top:50%;left:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid #58c0d059;padding:34px 30px 28px;box-shadow:0 30px 80px #0009}
 .modal h2{font-size:22px;letter-spacing:-.03em;margin:0 0 14px}
 .modal .step-text{margin:0 0 20px}
 .modal-fechar{position:absolute;top:12px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:#ffffff12;color:var(--white);font-size:22px;line-height:1;cursor:pointer}
@@ -284,7 +285,8 @@ input[type=password]::-ms-reveal,input[type=password]::-ms-clear{display:none}
 .area-form .button[type=submit]:disabled{opacity:.45;cursor:not-allowed}
 
 /* Cancelar / reverter assinatura */
-.plan-acoes{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);display:flex;gap:18px}
+.plan-acoes{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 18px}
+.plan-acoes .link-button{white-space:nowrap}
 .link-button.perigo{color:#ff8a8a}
 .plan-estab{margin:16px 0 0;font-size:12.5px;color:var(--muted)}
 .plan-estab a{color:var(--cyan)}

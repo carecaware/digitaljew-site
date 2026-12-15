@@ -17,7 +17,7 @@ window.DIGITALJEW_CONFIG = {
   resendCooldownSeconds: 60,
 
   /* Valor mensal mostrado na área do cliente (deixe null para não mostrar). Ex.: basica: 29.90 */
-  precos: { basica: 15.90, premium: 29.90, aparelho_extra: 12.90, aparelho_extra_basica: 7.90 },
+  precos: { basica: 15.90, premium: 34.90, aparelho_extra: 12.90, aparelho_extra_basica: 7.90, basica_anual: 159.00, premium_anual: 349.00, aparelho_extra_anual: 129.00, aparelho_extra_basica_anual: 79.00 },
 
   /* WhatsApp de atendimento (só números, com DDI e DDD), usado enquanto o Pix não está integrado. */
   whatsapp: "5511930607881"

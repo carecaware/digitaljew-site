@@ -152,13 +152,17 @@
       <label class="opcao"><input type="radio" name="plano" value="basica" checked><span><b>Básica</b><small data-preco="basica"></small></span></label>
       <label class="opcao"><input type="radio" name="plano" value="premium"><span><b>Premium</b><small data-preco="premium"></small></span></label>
     </fieldset>
+    <fieldset class="opcoes"><legend>Cobrança</legend>
+      <label class="opcao"><input type="radio" name="ciclo" value="mensal" checked><span><b>Mensal</b><small>Paga mês a mês, cancela quando quiser</small></span></label>
+      <label class="opcao"><input type="radio" name="ciclo" value="anual"><span><b>Anual</b><small>12 meses pelo preço de 10</small></span></label>
+    </fieldset>
     <fieldset class="opcoes"><legend>Onde vai usar</legend>
       <label class="opcao"><input type="radio" name="plataforma" value="windows" checked><span><b>Windows</b><small>Computador do caixa</small></span></label>
       <label class="opcao"><input type="radio" name="plataforma" value="mobile"><span><b>Android</b><small>Celular ou tablet</small></span></label>
     </fieldset>
     <fieldset class="opcoes"><legend>Forma de pagamento</legend>
-      <label class="opcao"><input type="radio" name="forma" value="PIX" checked><span><b>Pix</b><small>QR Code agora; depois, o Pix de cada mês chega por e-mail</small></span></label>
-      <label class="opcao"><input type="radio" name="forma" value="CREDIT_CARD"><span><b>Cartão de crédito</b><small>Cobrado sozinho todo mês, na página segura da Asaas</small></span></label>
+      <label class="opcao"><input type="radio" name="forma" value="PIX" checked><span><b>Pix</b><small>QR Code agora; depois, cada cobrança chega por e-mail</small></span></label>
+      <label class="opcao"><input type="radio" name="forma" value="CREDIT_CARD"><span><b>Cartão de crédito</b><small>Cobrado sozinho a cada mês (ou ano), na página segura da Asaas</small></span></label>
     </fieldset>
     <label class="field" data-cpf hidden><span>CPF ou CNPJ de quem paga</span><input name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00"></label>
     <p class="estab-extra" id="adquirir-resumo"></p>
@@ -183,6 +187,23 @@
     </fieldset>
     <label class="field" data-cpf hidden><span>CPF ou CNPJ de quem paga</span><input name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00"></label>
     <p class="dnotice dark" id="aviso-garcom" role="status" hidden></p>
+    <button class="button primary wide" type="submit">Continuar para o pagamento</button>
+  </form>
+</div>
+
+<div class="modal-fundo" id="upgrade-fundo" hidden></div>
+<div class="modal" id="upgrade" role="dialog" aria-modal="true" aria-labelledby="upgrade-titulo" hidden>
+  <button type="button" class="modal-fechar" data-fechar-upgrade aria-label="Fechar">×</button>
+  <h2 id="upgrade-titulo">Mudar para a Premium</h2>
+  <p class="step-text" id="upgrade-para"></p>
+  <form id="form-upgrade" novalidate>
+    <p class="estab-extra" id="upgrade-resumo"></p>
+    <fieldset class="opcoes"><legend>Forma de pagamento</legend>
+      <label class="opcao"><input type="radio" name="forma" value="PIX" checked><span><b>Pix</b><small>QR Code agora</small></span></label>
+      <label class="opcao"><input type="radio" name="forma" value="CREDIT_CARD"><span><b>Cartão de crédito</b><small>Na página segura da Asaas</small></span></label>
+    </fieldset>
+    <label class="field" data-cpf hidden><span>CPF ou CNPJ de quem paga</span><input name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00"></label>
+    <p class="dnotice dark" id="aviso-upgrade" role="status" hidden></p>
     <button class="button primary wide" type="submit">Continuar para o pagamento</button>
   </form>
 </div>

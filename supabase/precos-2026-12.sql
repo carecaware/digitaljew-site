@@ -1,7 +1,7 @@
--- Novos preços (dez/2026): Básica R$ 15,90 + R$ 7,90 por aparelho extra; Premium R$ 29,90 + R$ 12,90 por aparelho extra.
+-- Novos preços (dez/2026): Básica R$ 15,90 + R$ 7,90 por aparelho extra; Premium R$ 34,90 + R$ 12,90 por aparelho extra.
 -- Rodar uma vez no SQL Editor do Supabase. Pode rodar de novo sem problema.
 insert into precos (chave, valor, descricao) values
-  ('basica', 15.90, 'BarFácil Básica'), ('premium', 29.90, 'BarFácil Premium'),
+  ('basica', 15.90, 'BarFácil Básica'), ('premium', 34.90, 'BarFácil Premium'),
   ('garcom', 12.90, 'Aparelho de garçom'), ('garcom_basica', 7.90, 'Aparelho de garçom')
 on conflict (chave) do update set valor = excluded.valor, descricao = excluded.descricao;
 

@@ -59,9 +59,10 @@ export function somaMeses(data: string, n: number, dia?: number): string {
 }
 export function primeiroVencimento(hoje = hojeBR()): string { return somaMeses(hoje, 1, diaVencimento(hoje)); }
 const diasEntre = (a: string, b: string) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86400000);
-// valor proporcional de um item mensal, de hoje até o próximo vencimento (abaixo de R$ 5,00: cortesia)
-export function proporcional(mensal: number, proximoVenc: string, hoje = hojeBR()) {
-  const inicio = somaMeses(proximoVenc, -1);
+// valor proporcional de um item, de hoje até o próximo vencimento (abaixo de R$ 5,00: cortesia)
+// meses = tamanho do período (1 = mensal, 12 = anual)
+export function proporcional(mensal: number, proximoVenc: string, hoje = hojeBR(), meses = 1) {
+  const inicio = somaMeses(proximoVenc, -meses);
   const ciclo = Math.max(1, diasEntre(inicio, proximoVenc));
   const dias = Math.max(0, Math.min(ciclo, diasEntre(hoje, proximoVenc)));
   const valor = Math.round(mensal * dias / ciclo * 100) / 100;
@@ -106,11 +107,82 @@ export async function itensMensalidade(sb: SupabaseClient, cliente: string) {
   return (data || []).map((i: any) => ({ descricao: i.descricao, valor: Number(i.valor) }));
 }
 
-// Deixa a assinatura da Asaas com o valor da mensalidade atual (também as cobranças já geradas e
-// ainda não pagas). Sem nada para cobrar, a assinatura é removida.
+// Acerta tudo o que o cliente paga na Asaas: a fatura mensal única e as anuidades.
 export async function sincronizarAssinatura(sb: SupabaseClient, cliente: string) {
+  const r = await sincronizarMensal(sb, cliente);
+  await sincronizarAnuais(sb, cliente);
+  return r;
+}
+
+export async function valorAnual(sb: SupabaseClient, licenca: string): Promise<number> {
+  const { data } = await sb.rpc("valor_anual", { p_licenca: licenca });
+  return Number(data || 0);
+}
+export async function itensAnual(sb: SupabaseClient, licenca: string) {
+  const { data } = await sb.rpc("itens_anual", { p_licenca: licenca });
+  return (data || []).map((i: any) => ({ descricao: i.descricao, valor: Number(i.valor) }));
+}
+
+// Uma assinatura anual (ciclo YEARLY) por licença anual. Cria, acerta o valor ou remove conforme a licença:
+//  - anual (sem volta para o mensal marcada) ou mensal com troca para o anual marcada -> precisa da anuidade;
+//  - cancelada, revogada, de volta ao mensal ou troca desfeita -> remove a assinatura na Asaas.
+export async function sincronizarAnuais(sb: SupabaseClient, cliente: string) {
+  const { data: lics } = await sb.from("licenses").select("id, license_key, ciclo, anual_desde, mensal_desde, cancelada_ate, revoked")
+    .eq("cliente_id", cliente).eq("cobranca_asaas", true);
+  const { data: rows } = await sb.from("assinaturas_anuais").select("*").eq("cliente_id", cliente);
+  const porLic = new Map((rows || []).map((r: any) => [r.licenca_id, r]));
+  const agora = () => new Date().toISOString();
+  let customer: string | null | undefined;
+  for (const l of lics || []) {
+    const r: any = porLic.get(l.id);
+    const quer = !l.revoked && !l.cancelada_ate && ((l.ciclo === "anual" && !l.mensal_desde) || (l.ciclo === "mensal" && !!l.anual_desde));
+    if (quer) {
+      if (!r) continue;   // a linha é criada por quem marca a compra ou a troca (com a data certa)
+      const valor = await valorAnual(sb, l.id);
+      if (r.status !== "ativa" || !r.asaas_subscription_id) {
+        const venc = String(r.proximo_vencimento);
+        if (venc <= hojeBR()) continue;   // o período já acabou: não recria (a licença vence sozinha)
+        if (customer === undefined) {
+          const { data: c } = await sb.from("clientes").select("asaas_customer_id").eq("id", cliente).maybeSingle();
+          customer = c ? c.asaas_customer_id : null;
+        }
+        if (!customer) continue;
+        const s = await asaas("POST", "/subscriptions", { customer, billingType: "PIX", value: valor, nextDueDate: venc, cycle: "YEARLY",
+          description: "BarFácil — anuidade · licença •••• " + String(l.license_key).slice(-4), externalReference: "anual:" + l.id });
+        await sb.from("assinaturas_anuais").update({ asaas_subscription_id: s.id, forma: "PIX", valor, status: "ativa", atualizado_em: agora() })
+          .eq("licenca_id", l.id);
+      } else if (Math.abs(valor - Number(r.valor)) > 0.004) {
+        await asaas("POST", `/subscriptions/${r.asaas_subscription_id}`, { value: valor, updatePendingPayments: true });
+        await sb.from("assinaturas_anuais").update({ valor, atualizado_em: agora() }).eq("licenca_id", l.id);
+      }
+    } else if (r && r.status === "ativa") {
+      if (r.asaas_subscription_id) { try { await asaas("DELETE", `/subscriptions/${r.asaas_subscription_id}`); } catch (_e) { /* já removida */ } }
+      await sb.from("assinaturas_anuais").update({ status: "cancelada", asaas_subscription_id: null, atualizado_em: agora() }).eq("licenca_id", l.id);
+    }
+  }
+}
+
+// Deixa a assinatura mensal da Asaas com o valor da mensalidade atual (também as cobranças já geradas e
+// ainda não pagas). Sem nada para cobrar, a assinatura é removida.
+async function sincronizarMensal(sb: SupabaseClient, cliente: string) {
   const { data: a } = await sb.from("assinaturas_asaas").select("*").eq("cliente_id", cliente).maybeSingle();
-  if (!a) return { ok: true, valor: 0, sem_assinatura: true };
+  if (!a) {
+    // licença anual voltando para o mensal e o cliente ainda não tem fatura mensal: cria, vencendo quando o anual acaba
+    const { data: volta } = await sb.from("licenses").select("mensal_desde").eq("cliente_id", cliente).eq("cobranca_asaas", true)
+      .eq("revoked", false).is("cancelada_ate", null).not("mensal_desde", "is", null).order("mensal_desde").limit(1);
+    if (!volta || !volta.length) return { ok: true, valor: 0, sem_assinatura: true };
+    const { data: cli } = await sb.from("clientes").select("asaas_customer_id").eq("id", cliente).maybeSingle();
+    const valor = await valorMensalidade(sb, cliente);
+    if (!cli || !cli.asaas_customer_id || valor <= 0) return { ok: true, valor: 0, sem_assinatura: true };
+    const desde = String(volta[0].mensal_desde), dia = Math.min(28, parseInt(desde.slice(8, 10), 10));
+    let venc = desde.slice(0, 8) + String(dia).padStart(2, "0");
+    while (venc <= hojeBR()) venc = somaMeses(venc, 1, dia);
+    const s = await asaas("POST", "/subscriptions", { customer: cli.asaas_customer_id, billingType: "PIX", value: valor, nextDueDate: venc,
+      cycle: "MONTHLY", description: "BarFácil — mensalidade", externalReference: "cliente:" + cliente });
+    await sb.from("assinaturas_asaas").insert({ cliente_id: cliente, asaas_subscription_id: s.id, forma: "PIX", dia_vencimento: dia,
+      proximo_vencimento: venc, valor, status: "ativa" });
+    return { ok: true, valor, criada: true };
+  }
   const valor = await valorMensalidade(sb, cliente);
   if (a.status !== "ativa" || !a.asaas_subscription_id) {
     // assinatura removida (ex.: cancelou tudo) e o cliente reverteu: recria por Pix, no mesmo dia de vencimento
@@ -137,7 +209,8 @@ export async function sincronizarAssinatura(sb: SupabaseClient, cliente: string)
   return { ok: true, valor };
 }
 
-// Aplica uma compra paga (ou cortesia): cria a licença ou soma as vagas de garçom e acerta a mensalidade.
+// Aplica uma compra paga (ou cortesia): cria a licença, soma as vagas de garçom ou passa a licença para a
+// Premium (upgrade) e acerta a mensalidade e as anuidades.
 // Pode ser chamada mais de uma vez para o mesmo pedido: só aplica uma vez.
 export async function aplicarPedido(sb: SupabaseClient, pedidoId: string, pagamento?: any) {
   const { data: ped } = await sb.from("pedidos").select("*").eq("id", pedidoId).maybeSingle();
@@ -154,14 +227,19 @@ export async function aplicarPedido(sb: SupabaseClient, pedidoId: string, pagame
     .eq("id", ped.id).eq("status", "aguardando").select("id");
   if (!trava || !trava.length) return { ok: true, ja_aplicado: true };
 
-  if (ped.tipo === "licenca") {
+  const anual = ped.dados && ped.dados.ciclo === "anual";
+  if (ped.tipo === "upgrade") {
+    await sb.from("licenses").update({ tier: "premium", downgrade_at: null }).eq("id", ped.dados.licenca_id);
+    licencaId = ped.dados.licenca_id;
+  } else if (ped.tipo === "licenca") {
+    const vencLic: string = anual ? ped.dados.proximo_vencimento : venc;
     for (let i = 0; i < 5 && !licencaId; i++) {
       const { data: chave } = await sb.rpc("nova_chave_licenca");
       const { data: l, error } = await sb.from("licenses").insert({
         license_key: chave, platform: ped.dados.plataforma, tier: ped.dados.plano === "premium" ? "premium" : "basic",
         customer_name: cli?.nome || null, customer_contact: cli?.email || null, cliente_id: ped.cliente_id,
         estabelecimento_id: ped.dados.estabelecimento_id || null, max_activations: 1, cobranca_asaas: true,
-        expires_at: validadeAte(venc),
+        ciclo: anual ? "anual" : "mensal", expires_at: validadeAte(vencLic),
       }).select("id").single();
       if (!error) licencaId = l.id; else if (!String(error.message).includes("duplicate")) throw error;
     }
@@ -177,6 +255,26 @@ export async function aplicarPedido(sb: SupabaseClient, pedidoId: string, pagame
       valor: Number(pagamento.value ?? ped.valor), vencimento: pagamento.dueDate || null, status: "paga",
       forma: pagamento.billingType || ped.forma, pago_em: new Date().toISOString(), link: pagamento.invoiceUrl || null,
     });
+  }
+
+  // licença anual nova: a anuidade é uma assinatura própria (cartão: o Checkout já criou; Pix: criada agora)
+  if (ped.tipo === "licenca" && anual && licencaId) {
+    let prox: string = ped.dados.proximo_vencimento, subId: string | null = null, forma = "PIX", valorS = 0;
+    if (pagamento && pagamento.subscription) {
+      const s = await asaas("GET", `/subscriptions/${pagamento.subscription}`);
+      const pago = String(pagamento.dueDate || hojeBR()).slice(0, 10);
+      prox = somaMeses(pago, 12); subId = pagamento.subscription; forma = "CREDIT_CARD"; valorS = Number(s.value || 0);
+      await sb.from("licenses").update({ expires_at: validadeAte(prox) }).eq("id", licencaId);
+    }
+    await sb.from("assinaturas_anuais").upsert({ licenca_id: licencaId, cliente_id: ped.cliente_id, asaas_subscription_id: subId, forma,
+      proximo_vencimento: prox, valor: valorS, status: "ativa", atualizado_em: new Date().toISOString() });
+    await sincronizarAssinatura(sb, ped.cliente_id);
+    return { ok: true, licenca_id: licencaId };
+  }
+  // upgrade e aparelho de garçom em licença anual: só acerta os valores (não cria fatura mensal)
+  if (ped.tipo === "upgrade" || anual) {
+    await sincronizarAssinatura(sb, ped.cliente_id);
+    return { ok: true, licenca_id: licencaId };
   }
 
   // mensalidade: cria a assinatura (1ª compra por Pix) ou acerta o valor da que já existe
