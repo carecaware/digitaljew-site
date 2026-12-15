@@ -166,7 +166,7 @@ body.no-scroll{overflow:hidden}
 .dbutton{width:100%;padding:14px;border:0;border-radius:6px;background:#182838;color:#fff;font:800 14px var(--sans);cursor:pointer}
 .dbutton:hover{background:#202f40}
 .dbutton:disabled{opacity:.6;cursor:wait}
-.dfine{font-size:11px;color:#6b7b88;line-height:1.6;margin:14px 0 0}
+.dfine{font-size:13px;color:#8395a3;line-height:1.6;margin:14px 0 0}
 @media(max-width:850px){
   .area-layout{grid-template-columns:1fr}
   .area-menu{position:static}
