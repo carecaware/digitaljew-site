@@ -1,8 +1,8 @@
 /* 03 / O app por dentro: ao clicar no notebook ou no celular, abre um carrossel com capturas reais do app
-   (tema Aurora Boreal, dados de exemplo). Arrastar/rolar de lado no celular, setas e teclado no PC, Esc fecha. */
+   (tema Aurora Boreal, dados de exemplo; no PC, o Layout Tradicional). Arrastar/rolar de lado no celular, setas e teclado no PC, Esc fecha. */
 (function () {
   var TELAS = [
-    ['1-inicio', 'Página inicial', 'Tudo a um toque: comandas, estoque, caixa e venda rápida'],
+    ['1-inicio', 'Página inicial', 'Tudo a um toque: comandas, estoque, caixa e venda rápida', 'O que saiu hoje e as últimas comandas abertas, com os botões sempre à mão na coluna'],
     ['2-vendas', 'Relatórios de vendas', 'O que mais vendeu, lucro por produto e comparação com o período anterior'],
     ['3-gastos', 'Funcionários e gastos fixos', 'Cada funcionário com seu bonequinho, dia de pagamento e lembrete'],
     ['4-comanda', 'Comanda aberta', 'Mesa 7: cada pedido com horário, e o total em aberto'],
@@ -58,7 +58,7 @@
     gal.classList.toggle('cel', cel);
     trilho.innerHTML = TELAS.map(function (t, k) {
       return '<figure class="galeria-slide"><img src="assets/img/app/' + (cel ? 'cel-' : 'pc-') + t[0] + '.webp" alt="BarFácil no ' + (cel ? 'celular' : 'computador') + ': ' + t[1] + '"' + (k > 1 ? ' loading="lazy"' : '') + '>'
-        + '<figcaption>' + (k + 1) + ' / ' + TELAS.length + ' · ' + sist + '<b>' + t[1] + '</b><span>' + t[2] + '</span></figcaption></figure>';
+        + '<figcaption>' + (k + 1) + ' / ' + TELAS.length + ' · ' + sist + '<b>' + t[1] + '</b><span>' + (!cel && t[3] ? t[3] : t[2]) + '</span></figcaption></figure>';
     }).join('');
     pontos.innerHTML = TELAS.map(function (t, k) { return '<button type="button" aria-label="' + t[1] + '"></button>'; }).join('');
     [].forEach.call(pontos.children, function (b, k) { b.addEventListener('click', function () { vai(k); }); });
