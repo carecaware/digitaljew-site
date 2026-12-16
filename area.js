@@ -37,7 +37,7 @@
   document.querySelectorAll('.area-nav [data-view], a[href^="#"][data-view]').forEach(a => a.addEventListener('click', e => {
     e.preventDefault();
     fecharPagamento(true);
-    history.replaceState(null, '', '#' + a.dataset.view);
+    if (location.hash !== '#' + a.dataset.view) history.pushState(null, '', '#' + a.dataset.view);
     mostrarView(a.dataset.view);
   }));
 
@@ -730,7 +730,7 @@
     if (voltarFoco) voltarFoco.focus({ preventScroll: true });
   }
   document.querySelectorAll('[data-abrir-pagamento]').forEach(a => a.addEventListener('click', e => {
-    e.preventDefault(); history.replaceState(null, '', '#pagamento'); abrirPagamento();
+    e.preventDefault(); history.pushState(null, '', '#pagamento'); abrirPagamento();
   }));
   $('pagamento-fechar').addEventListener('click', () => fecharPagamento());
   fundo.addEventListener('click', () => fecharPagamento());

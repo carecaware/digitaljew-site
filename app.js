@@ -40,7 +40,7 @@
     e.preventDefault();
     var y = alvo.getBoundingClientRect().top + scrollY - 10;
     scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    history.replaceState(null, '', '#produto');
+    history.pushState(null, '', '#produto');
   });
 })();
 
@@ -53,7 +53,7 @@
     var r = sec.getBoundingClientRect(), topo = r.top + scrollY, h = r.height, H = innerHeight;
     var y = h <= H ? topo - (H - h) / 2 : topo;
     scrollTo({ top: Math.max(0, y), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    history.replaceState(null, '', '#seguranca');
+    history.pushState(null, '', '#seguranca');
   });
 })();
 
@@ -77,7 +77,7 @@
   link.addEventListener('click', function (e) {
     e.preventDefault();
     scrollTo({ top: alvo.getBoundingClientRect().top + scrollY - 10, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    history.replaceState(null, '', '#downloads');
+    history.pushState(null, '', '#downloads');
   });
 })();
 
@@ -121,7 +121,7 @@
   function vai(suave) { scrollTo({ top: alvo.getBoundingClientRect().top + scrollY - 10, behavior: suave && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); }
   [].forEach.call(document.querySelectorAll('.nav a[href="#produto"]'), function (a) {
     a.addEventListener('click', function (e) {
-      e.preventDefault(); vai(true); history.replaceState(null, '', '#produto');
+      e.preventDefault(); vai(true); history.pushState(null, '', '#produto');
       var n = document.querySelector('.nav'); if (n && n.classList.contains('open')) { n.classList.remove('open'); var t = document.querySelector('.menu-toggle'); if (t) t.setAttribute('aria-expanded', 'false'); }
     });
   });
