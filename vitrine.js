@@ -2,11 +2,12 @@
    (tema Aurora Boreal, dados de exemplo; no PC, o Layout Tradicional). Arrastar/rolar de lado no celular, setas e teclado no PC, Esc fecha. */
 (function () {
   var TELAS = [
-    ['1-inicio', 'Página inicial', 'Tudo a um toque: comandas, estoque, caixa e venda rápida', 'O que saiu hoje e as últimas comandas abertas, com os botões sempre à mão na coluna'],
+    ['1-inicio', 'Página inicial', 'Tudo a um toque: comandas, estoque, caixa e venda rápida', 'O que saiu hoje e as 6 últimas comandas abertas, com os botões sempre à mão na coluna'],
     ['2-vendas', 'Relatórios de vendas', 'O que mais vendeu, lucro por produto e comparação com o período anterior'],
     ['3-gastos', 'Funcionários e gastos fixos', 'Cada funcionário com seu bonequinho, dia de pagamento e lembrete'],
     ['4-comanda', 'Comanda aberta', 'Mesa 7: cada pedido com horário, e o total em aberto'],
-    ['5-pix', 'Cobrança por Pix', 'O QR Code sai na hora, já com o valor da comanda']
+    ['5-pix', 'Cobrança por Pix', 'O QR Code sai na hora, já com o valor da comanda'],
+    ['6-whats', 'Cobrança no WhatsApp', 'Quem deve há mais tempo aparece primeiro, com a mensagem de cobrança pronta para mandar']
   ];
   var gal = null, trilho, pontos, setaA, setaP, atual = 0, voltarFoco = null;
   function monta() {
