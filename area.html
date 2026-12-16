@@ -31,6 +31,7 @@
         <a href="#downloads" data-view="downloads">Downloads</a>
         <a href="#pagamento" data-abrir-pagamento>Dados de pagamento</a>
         <a href="#meus-dados" data-view="meus-dados">Meus dados</a>
+        <a href="#suporte" data-view="suporte">Suporte</a>
         <button type="button" id="sair">Sair</button>
       </nav>
     </aside>
@@ -142,6 +143,21 @@
           <button class="button primary" type="submit" disabled>Trocar senha</button>
         </form>
       </section>
+      <!-- Suporte -->
+      <section class="area-view" data-view="suporte" hidden>
+        <div class="kicker">06 / SUPORTE</div>
+        <h1>Fale com a gente</h1>
+        <p class="area-lead">Conte o que está acontecendo e a gente responde no seu e-mail, normalmente no mesmo dia útil.</p>
+        <form id="form-suporte" class="area-form" novalidate>
+          <label class="field"><span>Assunto</span><select name="assunto" required><option value="">Selecione</option><option>Pagamento e assinatura</option><option>Ativação e chave de licença</option><option>Instalação e downloads</option><option>Erro ou travamento no app</option><option>Aparelhos dos garçons</option><option>Backup e dados na nuvem</option><option>Dúvida sobre como usar</option><option>Sugestão de melhoria</option><option>Outro</option></select></label>
+          <label class="field"><span>Mensagem</span><textarea name="mensagem" rows="8" maxlength="5000" required placeholder="Descreva o problema ou a dúvida. Se for um erro, conte o que você estava fazendo quando ele apareceu."></textarea></label>
+          <p class="area-note sup-conta" id="sup-conta"></p>
+          <p class="form-error" id="erro-suporte" role="alert" hidden></p>
+          <p class="form-ok" id="ok-suporte" role="status" hidden></p>
+          <button class="button primary" type="submit">Enviar</button>
+        </form>
+      </section>
+
     </div>
   </div>
 </main>

@@ -659,6 +659,32 @@
     msg(ok, 'Dados atualizados.');
   });
 
+  /* ---------- suporte: ticket enviado por e-mail para a DigitalJew (função suporte) ---------- */
+  (function () {
+    const f = $('form-suporte'); if (!f) return;
+    const conta = () => { const e = $('sup-conta'); if (e && user) e.textContent = 'A resposta vai para ' + (user.email || 'o e-mail da sua conta') + '.'; };
+    conta(); setTimeout(conta, 1500);
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const err = $('erro-suporte'), ok = $('ok-suporte');
+      msg(ok, '');
+      const assunto = f.assunto.value, mensagem = f.mensagem.value.trim();
+      if (!assunto) return msg(err, 'Escolha um assunto.');
+      if (mensagem.length < 10) return msg(err, 'Escreva um pouco mais sobre o que aconteceu.');
+      msg(err, '');
+      const btn = f.querySelector('button[type="submit"]');
+      busy(btn, true, 'Enviando…');
+      let r = null;
+      try { r = await sb.functions.invoke('suporte', { body: { assunto, mensagem } }); } catch (x) { r = { error: x }; }
+      busy(btn, false);
+      const motivo = r && r.data && r.data.motivo;
+      if (r && r.data && r.data.ok) { f.reset(); return msg(ok, 'Mensagem enviada! A gente responde no seu e-mail.'); }
+      if (motivo === 'aguarde') return msg(err, 'Você acabou de enviar uma mensagem. Espere alguns segundos para mandar outra.');
+      if (motivo === 'nao_autenticado') return msg(err, 'Sua sessão expirou. Entre de novo para enviar.');
+      msg(err, 'Não foi possível enviar agora. Tente de novo em instantes ou fale com a gente pelo WhatsApp.');
+    });
+  })();
+
   /* ---------- trocar senha: senha atual + nova + repetir ---------- */
   const ft = $('form-trocar-senha');
   const nivelTroca = ligarMedidor(ft.nova, $('medidor-trocar'), () => [user && user.email, $('form-perfil').nome.value]);
