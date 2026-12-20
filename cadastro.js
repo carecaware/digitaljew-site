@@ -16,6 +16,9 @@
   try { if (new URLSearchParams(location.search).get('voltar') === 'downloads') sessionStorage.setItem('dj_voltar', 'downloads'); } catch {}
   const destino = () => { let v = null; try { v = sessionStorage.getItem('dj_voltar'); sessionStorage.removeItem('dj_voltar'); } catch {} return 'area.html' + (v === 'downloads' ? '#downloads' : ''); };
 
+  // saiu sozinho por ficar 2h20 sem usar a conta (conta.js): avisa na tela de entrar
+  try { if (sessionStorage.getItem('dj_saiu_inativo')) { sessionStorage.removeItem('dj_saiu_inativo'); const av = $('aviso-inativo'); if (av) msg(av, 'Por segurança, você saiu da conta depois de 2h20 sem usar. É só entrar de novo.'); } } catch {}
+
   // dados: o que foi digitado no cadastro por e-mail (ou recuperado do metadata da conta)
   const st = { dados: null, expiraEm: 0, esperaAte: 0, timer: null };
 

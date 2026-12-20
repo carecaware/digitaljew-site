@@ -1,8 +1,9 @@
 /* Base compartilhada da Área do Cliente (cadastro.html e area.html).
  *
- * Login que não expira: o Supabase guarda a sessão neste navegador e renova o
- * acesso sozinho antes de vencer (persistSession + autoRefreshToken). O cliente
- * só sai quando clica em "Sair". No painel do Supabase, mantenha desligados
+ * Login: o Supabase guarda a sessão neste navegador e renova o acesso sozinho
+ * (persistSession + autoRefreshToken). O cliente sai quando clica em "Sair" ou
+ * depois de 2h20 sem usar as páginas da conta (saída por inatividade, abaixo; vale
+ * para todas as abas abertas). No painel do Supabase, mantenha desligados
  * "Time-box user sessions" e "Inactivity timeout" (Authentication → Sessions). */
 window.DJ = (() => {
   const cfg = window.DIGITALJEW_CONFIG || {};
@@ -84,6 +85,37 @@ window.DJ = (() => {
     e.currentTarget.setAttribute('aria-expanded', String(o));
   });
   const y = document.getElementById('year'); if (y) y.textContent = new Date().getFullYear();
+
+  /* ---------- saída automática depois de 2h20 sem uso ----------
+   * Cada toque, clique, tecla ou rolagem nas páginas da conta guarda a hora do último uso (no localStorage,
+   * então vale para todas as abas). Ao abrir uma página, ao voltar para a aba e a cada minuto, se passou
+   * de 2h20 desde o último uso, a conta sai e a pessoa vai para a tela de entrar. Um login novo
+   * (last_sign_in_at mais recente que o último uso) começa a contar de novo. */
+  const INATIVO_MS = (2 * 60 + 20) * 60 * 1000, K_USO = 'dj_ultimo_uso';
+  let ultMarca = 0, saindoInativo = false;
+  const lerUso = () => { try { return Number(localStorage.getItem(K_USO)) || 0; } catch { return 0; } };
+  const gravarUso = t => { try { localStorage.setItem(K_USO, String(t)); } catch {} };
+  function marcaUso() { const t = Date.now(); if (t - ultMarca < 20000 || saindoInativo) return; ultMarca = t; gravarUso(t); }
+  async function confereInatividade() {
+    if (!sb || saindoInativo) return;
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return;
+    let uso = lerUso();
+    const login = Date.parse((session.user && session.user.last_sign_in_at) || '') || 0;
+    if (login > uso) { uso = Date.now(); ultMarca = uso; gravarUso(uso); }
+    if (Date.now() - uso <= INATIVO_MS) return;
+    saindoInativo = true;
+    try { sessionStorage.setItem('dj_saiu_inativo', '1'); } catch {}
+    try { await sb.auth.signOut({ scope: 'local' }); } catch {}
+    location.replace('cadastro.html#entrar');
+  }
+  if (sb) {
+    confereInatividade().then(() => {
+      ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(ev => window.addEventListener(ev, marcaUso, { passive: true, capture: true }));
+    });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) confereInatividade(); });
+    setInterval(confereInatividade, 60000);
+  }
 
   return { cfg, sb, digits, nationalDigits, maskPhone, phoneE164, validPhone, validEmail, hideEmail, msg, busy, forcaSenha, ligarMedidor, NIVEIS };
 })();
