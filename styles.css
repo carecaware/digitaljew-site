@@ -227,8 +227,8 @@ mark.preencher{background:#f8c058;color:#182838;padding:1px 6px;border-radius:2p
 /* Área do cliente: Downloads */
 .area-lead{color:var(--muted);font-size:14px;line-height:1.8;max-width:640px;margin:-12px 0 28px}
 .area-lead strong{color:var(--white)}
-.dl-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.dl-card{border:1px solid #58c0d059;background:linear-gradient(115deg,#203247,#1d2d40);padding:26px;display:flex;flex-direction:column;gap:18px}
+.dl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px}
+.dl-card{border:1px solid #58c0d059;background:linear-gradient(115deg,#203247,#1d2d40);padding:26px;display:flex;flex-direction:column;gap:18px;min-width:0}
 .dl-head{display:flex;gap:16px;align-items:center}
 .dl-icon{width:46px;height:46px;padding:10px;border:1px solid var(--cyan);color:var(--cyan);flex-shrink:0}
 .dl-head h2{margin:0;font-size:22px;letter-spacing:-.03em}
@@ -237,9 +237,13 @@ mark.preencher{background:#f8c058;color:#182838;padding:1px 6px;border-radius:2p
 .button[disabled]{opacity:.45;cursor:not-allowed}
 .dl-key{border-top:1px solid var(--line);padding-top:16px;min-height:64px}
 .dl-key-label{font:10px var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
-.dl-key-row{display:flex;gap:10px;align-items:center}
-.dl-key-row code{flex:1;min-width:0;font:600 clamp(13px,1.25vw,16px) var(--mono);letter-spacing:.04em;white-space:nowrap;overflow-x:auto;background:#172638;border:1px dashed #58c0d066;padding:11px 12px;color:var(--white)}
+.dl-key-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.dl-key-row code{flex:1 0 auto;max-width:100%;box-sizing:border-box;font:600 clamp(13px,1.25vw,16px) var(--mono);letter-spacing:.04em;white-space:nowrap;overflow-x:auto;background:#172638;border:1px dashed #58c0d066;padding:11px 12px;color:var(--white)}
 .dl-copy{background:none;border:1px solid var(--cyan);color:var(--cyan);font:700 12px var(--sans);padding:11px 14px;cursor:pointer;border-radius:3px;white-space:nowrap}
+.dl-copy{display:inline-grid;flex:none}
+.dl-copy span{grid-area:1/1;text-align:center}
+.dl-copy span+span,.dl-copy.ok span:first-child{visibility:hidden}
+.dl-copy.ok span+span{visibility:visible}
 .dl-copy:hover{background:#58c0d014}
 .dl-key-info{font-size:12px;color:var(--muted);line-height:1.6;margin:8px 0}
 .dl-key-info.err{color:var(--red)}
@@ -248,7 +252,7 @@ mark.preencher{background:#f8c058;color:#182838;padding:1px 6px;border-radius:2p
 .dl-steps li{counter-increment:p;position:relative;padding-left:40px;font-size:13.5px;color:#c3ced8;line-height:1.7}
 .dl-steps li:before{content:counter(p,decimal-leading-zero);position:absolute;left:0;top:1px;font:11px var(--mono);color:var(--gold);letter-spacing:.1em}
 .dl-steps b{color:var(--white)}
-@media(max-width:850px){.dl-grid{grid-template-columns:1fr}.download-steps{grid-template-columns:1fr}}
+@media(max-width:850px){.dl-grid{grid-template-columns:minmax(0,1fr)}.download-steps{grid-template-columns:1fr}}
 
 .field .opcional{font-style:normal;font-weight:500;color:#8fa3b3}
 

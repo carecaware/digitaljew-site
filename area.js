@@ -569,13 +569,14 @@
     }
     const tipo = r.teste ? 'Chave de teste · 7 dias a partir da 1ª ativação' : `Plano ${{ basica: 'Básico', premium: 'Premium' }[r.plano] || r.plano}`;
     box.innerHTML = `<p class="dl-key-label">Sua chave para ${nome}</p>
-      <div class="dl-key-row"><code>${esc(r.chave)}</code><button type="button" class="dl-copy" data-copiar>Copiar</button></div>
+      <div class="dl-key-row"><code>${esc(r.chave)}</code><button type="button" class="dl-copy" data-copiar aria-live="polite"><span>Copiar</span><span>Copiada!</span></button></div>
       <p class="dl-key-info">${esc(tipo)}</p>`;
     box.querySelector('[data-copiar]').addEventListener('click', async e => {
       const b = e.currentTarget;
-      try { await navigator.clipboard.writeText(r.chave); b.textContent = 'Copiada!'; }
-      catch { const t = document.createElement('textarea'); t.value = r.chave; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); b.textContent = 'Copiada!'; }
-      setTimeout(() => { b.textContent = 'Copiar'; }, 2000);
+      // os dois textos ocupam o mesmo lugar: trocar entre eles não muda a largura do botão nem do card
+      try { await navigator.clipboard.writeText(r.chave); }
+      catch { const t = document.createElement('textarea'); t.value = r.chave; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+      b.classList.add('ok'); clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove('ok'); }, 2000);
     });
   }
 
