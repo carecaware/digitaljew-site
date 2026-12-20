@@ -663,8 +663,6 @@
   /* ---------- suporte: ticket enviado por e-mail para a DigitalJew (função suporte) ---------- */
   (function () {
     const f = $('form-suporte'); if (!f) return;
-    const conta = () => { const e = $('sup-conta'); if (e && user) e.textContent = 'A resposta vai para ' + (user.email || 'o e-mail da sua conta') + '.'; };
-    conta(); setTimeout(conta, 1500);
     f.addEventListener('submit', async e => {
       e.preventDefault();
       const err = $('erro-suporte'), ok = $('ok-suporte');

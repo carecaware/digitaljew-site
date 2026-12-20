@@ -481,8 +481,7 @@ html[data-passo="entrar"] .step[data-step="entrar"]{display:block!important}
 .button.duvida:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-2px)}
 @media(max-width:650px){.product-acoes .button{width:100%}}
 /* "sempre guardados": destaque dourado que leva à seção da nuvem */
-.destaque-nuvem{color:var(--gold);font-weight:800;border-bottom:1px dashed #f8c05880}
-.destaque-nuvem:hover{border-bottom-style:solid}
+.destaque-nuvem{color:var(--gold);font-weight:800}
 /* malha 3D animada só no fundo da seção da nuvem (nuvem-malha.js) */
 .nuvem-section{position:relative;overflow:visible;z-index:1}
 .nuvem-malha{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:0}
@@ -739,3 +738,20 @@ html.galeria-on{overflow:hidden}
 #form-suporte textarea:focus{outline:2px solid var(--cyan);outline-offset:1px;border-color:transparent}
 #form-suporte textarea::placeholder{color:#6f8395}
 .sup-conta{margin:0}
+
+/* celular: "Windows / ver telas" e "Android / ver telas" em duas linhas, centralizados embaixo de cada aparelho */
+@media (max-width:700px){
+  .mk-dica{white-space:nowrap;text-align:center;line-height:1.6}
+  .mk-dica:before{display:none}
+  .mk-dica .mk-sep{display:none}
+  .mk-dica .mk-l{display:block}
+  .mk-dica .mk-l:first-child:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#5dfcb0;margin-right:6px;vertical-align:1px;box-shadow:0 0 10px #5dfcb0}
+  .mk-note .mk-dica{left:42%;right:auto;transform:translate(-50%,100%)}
+  .mk-cel .mk-dica{left:50%;right:auto;transform:translate(-50%,100%)}
+}
+/* celular: "Um app, vários aparelhos" alinhado à direita e sem a linha "DigitalJew Software · Tecnologia sem drama" */
+@media (max-width:650px){
+  .hero-bottom{flex-direction:column;gap:8px}
+  .hero-bottom span:last-child{align-self:flex-end;text-align:right}
+  .hero .eyebrow{display:none}
+}

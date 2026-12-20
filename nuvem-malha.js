@@ -35,7 +35,9 @@ function iniciaMalha(cv, extende) {
     var t = parado ? 3 : agora / 1000, n = P.length, S = [], i;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     // escala vertical: os pontos do fundo ficam no alto da seção (acima do meio) e os de perto passam do fim do canvas
-    var K = (H * 1.02 - HS * .3) / (.98 - .196), topo = HS * .3 - .196 * K;
+    // no celular a malha fica bem mais acima: o fundo encosta no topo da seção e a parte de perto termina antes do fim dela
+    var mob = extende && W < 700, yLonge = mob ? HS * .02 : HS * .3, yPerto = mob ? HS * .78 : H * 1.02;
+    var K = (yPerto - yLonge) / (.98 - .196), topo = yLonge - .196 * K;
     for (i = 0; i < n; i++) {
       var p = P[i], e = 1 / p.Z, Y = onda(p.X, p.Z, t);
       S[i] = [W / 2 + p.X * e * W * .42, topo + Y * e * K, 1 - p.w];   // [x, y, perto(1)…longe(0)]
