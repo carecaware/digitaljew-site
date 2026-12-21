@@ -102,7 +102,7 @@ window.DJ = (() => {
     if (!session) return;
     let uso = lerUso();
     const login = Date.parse((session.user && session.user.last_sign_in_at) || '') || 0;
-    if (login > uso) { uso = Date.now(); ultMarca = uso; gravarUso(uso); }
+    if (!uso || login > uso) { uso = Date.now(); ultMarca = uso; gravarUso(uso); }   // sem registro ainda ou login novo: começa a contar agora
     if (Date.now() - uso <= INATIVO_MS) return;
     saindoInativo = true;
     try { sessionStorage.setItem('dj_saiu_inativo', '1'); } catch {}
