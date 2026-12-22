@@ -684,6 +684,24 @@
     });
   })();
 
+  /* ---------- pedir a exclusão da conta (vai como ticket de suporte; concluída em até 15 dias) ---------- */
+  if ($('pedir-exclusao')) {
+    $('pedir-exclusao').addEventListener('click', () => { $('pedir-exclusao').hidden = true; $('exclusao-confirma').hidden = false; });
+    $('exclusao-nao').addEventListener('click', () => { $('pedir-exclusao').hidden = false; $('exclusao-confirma').hidden = true; });
+    $('exclusao-sim').addEventListener('click', async e => {
+      const b = e.currentTarget; msg($('erro-exclusao'), '');
+      busy(b, true, 'Enviando…');
+      const mensagem = 'PEDIDO DE EXCLUSÃO DA CONTA E DOS DADOS\n\nConta: ' + ((user && user.email) || '') + '\nId: ' + ((user && user.id) || '')
+        + '\nPedido feito pela Área do Cliente em ' + new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })
+        + '.\n\nApagar cadastro, estabelecimentos, licenças, backups e chat; cancelar a assinatura na Asaas. Prazo: 15 dias.';
+      let r; try { r = await sb.functions.invoke('suporte', { body: { assunto: 'Outro', mensagem } }); } catch (x) { r = { error: x }; }
+      busy(b, false);
+      if (!r || r.error || !r.data || !r.data.ok) return msg($('erro-exclusao'), 'Não foi possível enviar agora. Tente de novo em instantes ou escreva para digitaljewsoftware@gmail.com.');
+      $('exclusao-confirma').hidden = true;
+      msg($('ok-exclusao'), 'Pedido recebido. Vamos confirmar pelo seu e-mail e concluir a exclusão em até 15 dias.');
+    });
+  }
+
   /* ---------- trocar senha: senha atual + nova + repetir ---------- */
   const ft = $('form-trocar-senha');
   const nivelTroca = ligarMedidor(ft.nova, $('medidor-trocar'), () => [user && user.email, $('form-perfil').nome.value]);

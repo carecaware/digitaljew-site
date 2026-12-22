@@ -142,6 +142,19 @@
           <p class="form-ok" id="ok-senha" role="status" hidden></p>
           <button class="button primary" type="submit" disabled>Trocar senha</button>
         </form>
+
+        <h2 class="area-sub">Excluir a conta</h2>
+        <p class="area-note">Apaga o seu cadastro, as licenças ligadas à conta e todo o Backup na Nuvem; a assinatura é cancelada, sem novas cobranças. Os dados de cobrança ficam guardados só pelo prazo da lei. <a href="excluir-conta.html" target="_blank">Saiba mais</a>.</p>
+        <div id="exclusao">
+          <button type="button" class="button duvida" id="pedir-exclusao">Pedir a exclusão da conta</button>
+          <div id="exclusao-confirma" hidden>
+            <p class="area-note"><strong>Tem certeza?</strong> Depois de concluída, a exclusão não pode ser desfeita, e o app deixa de funcionar com as suas chaves.</p>
+            <button type="button" class="button primary" id="exclusao-sim">Sim, pedir a exclusão</button>
+            <button type="button" class="button duvida" id="exclusao-nao">Cancelar</button>
+          </div>
+          <p class="form-error" id="erro-exclusao" role="alert" hidden></p>
+          <p class="form-ok" id="ok-exclusao" role="status" hidden></p>
+        </div>
       </section>
       <!-- Suporte -->
       <section class="area-view" data-view="suporte" hidden>
