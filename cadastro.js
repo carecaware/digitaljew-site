@@ -12,6 +12,10 @@
   const COOLDOWN_S = cfg.resendCooldownSeconds || 60;
   const $ = id => document.getElementById(id);
 
+  // Programa de indicação: quem chega por cadastro.html?indicacao=CODIGO fica ligado a quem indicou
+  // quando concluir o cadastro (guardado no aparelho para sobreviver ao código por e-mail e ao Google)
+  try { const ind = new URLSearchParams(location.search).get('indicacao'); if (ind && /^[A-Za-z0-9]{4,12}$/.test(ind)) localStorage.setItem('dj_indicacao', ind.toUpperCase()); } catch {}
+
   // Para onde ir depois de entrar: Downloads, quando a pessoa veio para baixar o app.
   try { if (new URLSearchParams(location.search).get('voltar') === 'downloads') sessionStorage.setItem('dj_voltar', 'downloads'); } catch {}
   const destino = () => { let v = null; try { v = sessionStorage.getItem('dj_voltar'); sessionStorage.removeItem('dj_voltar'); } catch {} return 'area.html' + (v === 'downloads' ? '#downloads' : ''); };
@@ -192,6 +196,9 @@
     if (error) { console.error(error); throw { salvar: true }; }
     // e-mail de boas-vindas (a função só envia uma vez; se falhar, não atrapalha o cadastro)
     sb.functions.invoke('boas-vindas', { body: {} }).catch(() => {});
+    // veio por indicação: liga a quem indicou (só vale para quem ainda não pagou nada; erro não atrapalha o cadastro)
+    let ind = null; try { ind = localStorage.getItem('dj_indicacao'); } catch {}
+    if (ind) sb.rpc('registrar_indicacao', { p_codigo: ind }).then(() => { try { localStorage.removeItem('dj_indicacao'); } catch {} }, () => {});
   }
   function concluir(nome) {
     $('pronto-texto').textContent = `Tudo certo, ${nome.split(' ')[0]}. Bem-vindo à DigitalJew.`;

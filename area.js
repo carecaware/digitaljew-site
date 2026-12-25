@@ -492,16 +492,44 @@
     const a = data && data.assinatura && data.assinatura.status === 'ativa' ? data.assinatura : null;
     $('forma-atual').textContent = a ? `${a.forma === 'CREDIT_CARD' ? 'Cartão de crédito (cobrança automática)' : 'Pix'} · vence todo dia ${a.dia}` : 'Você ainda não tem mensalidade ativa.';
   }
+  /* ---------- Indique e ganhe ---------- */
+  let indicacoes = null;
+  const SIT_IND = { aguardando: 'Aguardando o 1º pagamento', ativa: 'Gerando desconto', encerrada: 'Encerrada (6 meses)', anulada: 'Não vale (mesmo CPF/CNPJ)' };
+  async function carregarIndicacoes() {
+    if (!$('ind-link')) return;   // página sem a tela (ex.: demonstração antiga)
+    const { data, error } = await sb.rpc('minhas_indicacoes');
+    if (error || !data) { if (error) console.error(error); $('ind-link').textContent = 'Não foi possível carregar seu link agora.'; return; }
+    indicacoes = data;
+    const link = new URL('cadastro.html', location.href.split('#')[0].split('?')[0]).href + '?indicacao=' + encodeURIComponent(data.codigo || '');
+    $('ind-link').textContent = link;
+    $('ind-whats').href = 'https://wa.me/?text=' + encodeURIComponent('Uso o BarFácil para controlar comandas, estoque e caixa do meu bar. Dá para testar 7 dias grátis: ' + link);
+    $('ind-proxima').textContent = reais(Number(data.desconto_proxima || 0));
+    $('ind-saldo').textContent = reais(Math.max(0, Number(data.saldo || 0)));
+    $('ind-total').textContent = reais(Number(data.total_ganho || 0));
+    const L = data.indicados || [];
+    $('ind-lista').innerHTML = L.length ? L.map(i => `<li><span>${esc(i.nome)} · ${esc(i.situacao === 'ativa' && i.ate ? 'gerando desconto até ' + dataCurta(i.ate) : (SIT_IND[i.situacao] || i.situacao))}</span><b>${reais(Number(i.ganho || 0))}</b></li>`).join('')
+      : '<li><span>Ninguém se cadastrou pelo seu link ainda.</span></li>';
+    renderFatura();
+  }
+  if ($('ind-copiar')) $('ind-copiar').addEventListener('click', async e => {
+    const b = e.currentTarget, t = $('ind-link').textContent;
+    try { await navigator.clipboard.writeText(t); }
+    catch { const x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); document.execCommand('copy'); x.remove(); }
+    b.classList.add('ok'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('ok'), 2000);
+  });
+
   function renderFatura() {
     const f = fatura, box = $('fatura');
     if (!f || (!f.assinatura && !(f.historico || []).length && !(f.anuais || []).length)) return (box.innerHTML = '');
     const a = f.assinatura && f.assinatura.status === 'ativa' ? f.assinatura : null;
-    const itens = (f.itens || []).map(i => `<li><span>${esc(i.descricao)}</span><b>${reais(i.valor)}</b></li>`).join('');
+    const descInd = indicacoes ? Number(indicacoes.desconto_proxima || 0) : 0;
+    const itens = (f.itens || []).map(i => `<li><span>${esc(i.descricao)}</span><b>${reais(i.valor)}</b></li>`).join('')
+      + (descInd > 0 ? `<li class="fat-desc"><span>Desconto de indicação</span><b>−${reais(descInd)}</b></li>` : '');
     const hist = (f.historico || []).map(h => `<li><span>${esc(dataCurta(h.pago_em || h.vencimento))} · ${esc(h.descricao)}</span>`
       + `<span class="fat-st st-${esc(h.status)}">${esc(STATUS_FATURA[h.status] || h.status)}</span><b>${reais(h.valor)}</b>${h.link ? ` <a href="${esc(h.link)}" target="_blank" rel="noopener">ver</a>` : ''}</li>`).join('');
     box.innerHTML = `<article class="plan-card fatura-card">
       <div class="plan-top"><span class="plan-label">MENSALIDADE</span>${a ? `<span class="plan-status status-ativa">${a.forma === 'CREDIT_CARD' ? 'Cartão de crédito' : 'Pix'}</span>` : ''}</div>
-      ${a ? `<h2>Próxima fatura <span>${reais(f.total)}</span></h2><p class="plan-estab">Vence em ${esc(dataLonga(a.vencimento + 'T12:00:00'))} · todo dia ${a.dia}${a.forma === 'PIX' ? '. O Pix chega por e-mail alguns dias antes.' : '. Cobrada sozinha no cartão.'}</p>
+      ${a ? `<h2>Próxima fatura <span>${reais(Math.max(0, Number(f.total) - descInd))}</span></h2><p class="plan-estab">Vence em ${esc(dataLonga(a.vencimento + 'T12:00:00'))} · todo dia ${a.dia}${a.forma === 'PIX' ? '. O Pix chega por e-mail alguns dias antes.' : '. Cobrada sozinha no cartão.'}</p>
         <ul class="fat-itens">${itens}</ul>` : '<p class="plan-estab">Nenhuma mensalidade ativa no momento.</p>'}
       ${hist ? `<details class="fat-hist"><summary>Pagamentos anteriores</summary><ul>${hist}</ul></details>` : ''}
     </article>${(f.anuais || []).map(an => `<article class="plan-card fatura-card">
@@ -878,6 +906,7 @@
     carregarAssinaturas();
     carregarFatura();
     carregarDownloads();
+    carregarIndicacoes();
     sb.from('clientes').select('asaas_customer_id').eq('id', user.id).maybeSingle().then(({ data }) => { temCadastroAsaas = !!(data && data.asaas_customer_id); });
   }
   iniciar();

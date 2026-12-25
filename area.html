@@ -31,6 +31,7 @@
         <a href="#downloads" data-view="downloads">Downloads</a>
         <a href="#pagamento" data-abrir-pagamento>Dados de pagamento</a>
         <a href="#meus-dados" data-view="meus-dados">Meus dados</a>
+        <a href="#indique" data-view="indique">Indique e ganhe</a>
         <a href="#suporte" data-view="suporte">Suporte</a>
         <button type="button" id="sair">Sair</button>
       </nav>
@@ -156,6 +157,28 @@
           <p class="form-ok" id="ok-exclusao" role="status" hidden></p>
         </div>
       </section>
+      <!-- Indique e ganhe -->
+      <section class="area-view" data-view="indique" hidden>
+        <div class="kicker">07 / INDIQUE E GANHE</div>
+        <h1>Indique e ganhe</h1>
+        <p class="area-lead">Indique o BarFácil para outro bar. A cada pagamento dele nos primeiros <strong>6 meses</strong>, você ganha <strong>20% do valor</strong> como desconto na sua mensalidade.</p>
+        <article class="plan-card ind-card">
+          <div class="plan-top"><span class="plan-label">SEU LINK DE INDICAÇÃO</span></div>
+          <div class="dl-key-row ind-link"><code id="ind-link">Carregando…</code><button type="button" class="dl-copy" id="ind-copiar" aria-live="polite"><span>Copiar</span><span>Copiado!</span></button></div>
+          <a class="button primary ind-whats" id="ind-whats" href="#" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+          <ul class="ind-numeros">
+            <li><span>Desconto na próxima fatura</span><b id="ind-proxima">—</b></li>
+            <li><span>Guardado para as próximas</span><b id="ind-saldo">—</b></li>
+            <li><span>Total ganho até hoje</span><b id="ind-total">—</b></li>
+          </ul>
+        </article>
+        <article class="plan-card ind-card">
+          <div class="plan-top"><span class="plan-label">BARES QUE VOCÊ INDICOU</span></div>
+          <ul class="fat-itens" id="ind-lista"></ul>
+        </article>
+        <p class="area-note">Como funciona: o bar indicado se cadastra pelo seu link. Quando ele paga, 20% do valor vira desconto na sua próxima mensalidade, por 6 meses a partir do primeiro pagamento dele. O desconto deixa a fatura em no mínimo R$ 5,00; o que sobrar fica guardado para os meses seguintes. Não vale indicar a si mesmo. <a href="termos.html#indicacao" target="_blank">Regras completas</a>.</p>
+      </section>
+
       <!-- Suporte -->
       <section class="area-view" data-view="suporte" hidden>
         <div class="kicker">06 / SUPORTE</div>

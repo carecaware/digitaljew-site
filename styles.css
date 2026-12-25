@@ -352,6 +352,13 @@ input[type=password]::-ms-reveal,input[type=password]::-ms-clear{display:none}
 .fatura-card h2 span{color:var(--gold)}
 .fat-itens{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--line)}
 .fat-itens li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.ind-card .ind-link{margin:6px 0 14px}
+.ind-card .ind-link code{font-size:13px;letter-spacing:0;overflow-x:auto}
+.ind-whats{display:inline-flex}
+.ind-numeros{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
+.ind-numeros li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.ind-numeros li b{color:var(--white)}
+.fat-itens li.fat-desc b{color:#5dfcb0}
 .fat-itens li b{color:var(--white);white-space:nowrap}
 .fat-hist{margin:16px 0 0;font-size:12.5px;color:var(--muted)}
 .fat-hist summary{cursor:pointer;color:var(--cyan)}
