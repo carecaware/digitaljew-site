@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E1626">
+<title>Cardápio · BarFácil</title>
+<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/Manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  /* Página do cliente: cardápio da mesa (aberta pelo QR Code impresso pelo app BarFácil) */
+  @font-face{font-family:Manrope;src:url(assets/fonts/Manrope-latin.woff2) format("woff2");font-weight:200 800;font-display:swap;}
+  :root{--bg:#0E1626;--card:#16213A;--card2:#1D2A48;--txt:#EEF2FA;--dim:#9AA8C7;--ac:#FFB547;--ok:#3DDC97;--bad:#FF6B6B;--bd:#2A3A60;}
+  *{box-sizing:border-box;}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Manrope,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;}
+  body{min-height:100vh;padding-bottom:calc(96px + env(safe-area-inset-bottom));}
+  .topo{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg) 78%,rgba(14,22,38,0));padding:18px 18px 10px;}
+  .bar{font-size:13px;color:var(--dim);font-weight:600;letter-spacing:.3px;text-transform:uppercase;}
+  .mesa{font-size:28px;font-weight:800;margin:2px 0 12px;letter-spacing:-.5px;}
+  .mesa small{font-size:15px;color:var(--ac);font-weight:700;margin-left:6px;}
+  .busca{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--txt);font:inherit;font-size:16px;}
+  .busca::placeholder{color:var(--dim);}
+  .aviso{margin:0 18px 10px;padding:12px 14px;border-radius:12px;background:rgba(255,181,71,.12);border:1px solid rgba(255,181,71,.35);font-size:14px;line-height:1.45;}
+  .lista{padding:4px 18px 0;display:flex;flex-direction:column;gap:8px;}
+  .it{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 12px 12px 16px;}
+  .it.tem{border-color:var(--ac);background:var(--card2);}
+  .it .n{flex:1;min-width:0;}
+  .it .n b{display:block;font-size:16px;font-weight:700;line-height:1.25;}
+  .it .n span{font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums;}
+  .qt{display:flex;align-items:center;gap:6px;}
+  .qt button{width:38px;height:38px;border-radius:50%;border:1px solid var(--bd);background:var(--card2);color:var(--txt);font-size:22px;line-height:1;font-weight:700;cursor:pointer;}
+  .qt button.mais{background:var(--ac);border-color:var(--ac);color:#1B1305;}
+  .qt b{min-width:20px;text-align:center;font-size:17px;}
+  .vazio{color:var(--dim);text-align:center;padding:30px 10px;}
+  .rodape{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(0deg,var(--bg) 70%,rgba(14,22,38,0));z-index:6;}
+  .go{width:100%;border:none;border-radius:14px;padding:16px;font:inherit;font-size:17px;font-weight:800;background:var(--ac);color:#1B1305;cursor:pointer;display:flex;justify-content:space-between;align-items:center;}
+  .go[disabled]{opacity:.45;}
+  .go.sec{background:var(--card2);color:var(--txt);border:1px solid var(--bd);justify-content:center;}
+  .folha{position:fixed;inset:0;z-index:10;background:rgba(5,9,18,.7);display:flex;align-items:flex-end;}
+  .folha .cx{width:100%;max-height:88vh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));}
+  .folha h2{margin:0 0 12px;font-size:21px;}
+  .ln{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--bd);font-size:15px;}
+  .ln.tot{border:none;font-weight:800;font-size:17px;padding-top:12px;}
+  textarea{width:100%;margin:12px 0 4px;min-height:64px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--txt);font:inherit;font-size:16px;padding:10px 12px;resize:vertical;}
+  .peq{font-size:12.5px;color:var(--dim);line-height:1.45;margin:6px 0 14px;}
+  .linha2{display:flex;gap:10px;margin-top:6px;}
+  .linha2 .go{flex:1;justify-content:center;}
+  .estado{padding:40px 22px;text-align:center;}
+  .estado .ic{font-size:56px;line-height:1;margin-bottom:14px;}
+  .estado h2{margin:0 0 8px;font-size:23px;}
+  .estado p{color:var(--dim);font-size:15.5px;line-height:1.5;margin:0 0 20px;}
+  .gira{width:46px;height:46px;border-radius:50%;border:4px solid var(--bd);border-top-color:var(--ac);margin:0 auto 18px;animation:g 1s linear infinite;}
+  @keyframes g{to{transform:rotate(360deg);}}
+  .erro{color:var(--bad);font-size:14px;margin:8px 0 0;min-height:1em;}
+  .marca{text-align:center;color:var(--dim);font-size:12px;margin:26px 0 0;opacity:.7;}
+</style>
+</head>
+<body>
+<div id="app"><div class="estado"><div class="gira"></div><p>Abrindo o cardápio…</p></div></div>
+<script src="config.js"></script>
+<script>
+(function(){
+  var CFG = window.DIGITALJEW_CONFIG || {};
+  var q = new URLSearchParams(location.search), COD = q.get("b") || "", MESA = q.get("m") || "";
+  var app = document.getElementById("app");
+  var S = {menu:null, online:true, qtd:{}, busca:"", folha:false, enviando:false, erro:"", ped:null, status:null, motivo:null};
+  var CHAVE = "bf_mesa_ped_" + COD + "_" + MESA;
+  try{ var salvo = JSON.parse(sessionStorage.getItem(CHAVE) || "null"); if(salvo && salvo.id && Date.now() - salvo.em < 40*60*1000) S.ped = salvo; }catch(e){}
+
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function brl(v){ return "R$ " + (Number(v) || 0).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  function norm(s){ return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function rpc(fn, args){
+    return fetch(CFG.supabaseUrl + "/rest/v1/rpc/" + fn, {method:"POST", cache:"no-store",
+      headers:{"Content-Type":"application/json", "apikey":CFG.supabaseKey}, body:JSON.stringify(args)})
+      .then(function(r){ return r.json(); });
+  }
+  function uid(){ var a = new Uint8Array(12); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach(function(_, i){ a[i] = Math.random()*256; }); return Array.prototype.map.call(a, function(b){ return ("0" + b.toString(16)).slice(-2); }).join(""); }
+  function mesaNome(){ var m = S.menu && (S.menu.mesas || []).find(function(x){ return x.id === MESA; }); return m ? m.n : "Mesa"; }
+  function itens(){ return (S.menu && S.menu.itens) || []; }
+  function carrinho(){ return itens().filter(function(it){ return S.qtd[it.id] > 0; }).map(function(it){ return {it:it, q:S.qtd[it.id]}; }); }
+  function total(){ return carrinho().reduce(function(a, x){ return a + x.q * (Number(x.it.p) || 0); }, 0); }
+  function nItens(){ return carrinho().reduce(function(a, x){ return a + x.q; }, 0); }
+
+  function telaEstado(ic, tit, txt, botao){
+    app.innerHTML = '<div class="estado">' + (ic === "gira" ? '<div class="gira"></div>' : '<div class="ic">' + ic + '</div>') + '<h2>' + tit + '</h2><p>' + txt + '</p>' + (botao || "") + '</div>';
+  }
+  function topo(){
+    return '<div class="topo"><div class="bar">' + esc(S.menu.t || "Cardápio") + '</div><div class="mesa">' + esc(mesaNome()) + '<small>pedir pelo celular</small></div>'
+      + '<input class="busca" id="busca" type="search" placeholder="Procurar no cardápio…" value="' + esc(S.busca) + '" autocomplete="off"></div>';
+  }
+  function linhaItem(it){
+    var n = S.qtd[it.id] || 0;
+    return '<div class="it' + (n ? ' tem' : '') + '"><div class="n"><b>' + esc(it.n) + '</b><span>' + brl(it.p) + '</span></div><div class="qt">'
+      + (n ? '<button type="button" data-menos="' + esc(it.id) + '" aria-label="Tirar um">−</button><b>' + n + '</b>' : '')
+      + '<button type="button" class="mais" data-mais="' + esc(it.id) + '" aria-label="Pôr mais um">+</button></div></div>';
+  }
+  function render(){
+    if(S.ped) return renderPedido();
+    var b = norm(S.busca), L = itens().filter(function(it){ return !b || norm(it.n).indexOf(b) >= 0; });
+    var foco = document.activeElement && document.activeElement.id === "busca", pos = foco ? document.activeElement.selectionStart : 0;
+    app.innerHTML = topo()
+      + (!S.online ? '<div class="aviso">O bar está sem internet agora. Seu pedido pode demorar a chegar; se preferir, chame o garçom.</div>' : '')
+      + '<div class="lista">' + (L.length ? L.map(linhaItem).join("") : '<div class="vazio">' + (itens().length ? 'Nada encontrado com esse nome.' : 'O cardápio ainda está vazio.') + '</div>') + '</div>'
+      + '<p class="marca">Pedidos pelo BarFácil</p>'
+      + '<div class="rodape"><button type="button" class="go" id="ver"' + (nItens() ? '' : ' disabled') + '><span>' + (nItens() ? 'Ver pedido (' + nItens() + ')' : 'Escolha os itens') + '</span><span>' + (nItens() ? brl(total()) : '') + '</span></button></div>'
+      + (S.folha ? folha() : '');
+    if(foco){ var i = document.getElementById("busca"); if(i){ i.focus(); try{ i.setSelectionRange(pos, pos); }catch(e){} } }
+  }
+  function folha(){
+    var c = carrinho();
+    return '<div class="folha" id="fundo"><div class="cx"><h2>Seu pedido · ' + esc(mesaNome()) + '</h2>'
+      + c.map(function(x){ return '<div class="ln"><span>' + x.q + '× ' + esc(x.it.n) + '</span><span>' + brl(x.q * x.it.p) + '</span></div>'; }).join("")
+      + '<div class="ln tot"><span>Total</span><span>' + brl(total()) + '</span></div>'
+      + '<textarea id="obs" maxlength="140" placeholder="Observação (opcional). Ex.: sem gelo, bem passado"></textarea>'
+      + '<p class="peq">O pedido vai para o bar, que confirma antes de preparar. Os valores entram na conta da mesa.</p>'
+      + '<div class="erro">' + esc(S.erro) + '</div>'
+      + '<div class="linha2"><button type="button" class="go sec" id="voltar">Voltar</button><button type="button" class="go" id="enviar"' + (S.enviando ? ' disabled' : '') + '>' + (S.enviando ? 'Enviando…' : 'Enviar pedido') + '</button></div>'
+      + '</div></div>';
+  }
+  var MOTIVO = {aguarde:"Espere alguns segundos antes de enviar outro pedido.", muitos:"O bar está com muitos pedidos agora. Chame o garçom, por favor.",
+    desligado:"O bar desligou os pedidos pelo celular. Chame o garçom, por favor.", produto_inexistente:"Um dos itens saiu do cardápio. Abra o cardápio de novo.",
+    mesa_inexistente:"Esta mesa não existe mais no bar. Chame o garçom, por favor."};
+  function enviar(){
+    if(S.enviando || !nItens()) return;
+    var obs = (document.getElementById("obs") || {}).value || "";
+    S.enviando = true; S.erro = ""; render();
+    var id = uid(), lista = carrinho().map(function(x){ return {id:x.it.id, q:x.q}; });
+    var resumo = carrinho().map(function(x){ return {n:x.it.n, q:x.q, p:x.it.p}; });
+    rpc("mesa_pedir", {p_cod:COD, p_mesa:MESA, p_itens:lista, p_obs:obs, p_id:id}).then(function(j){
+      S.enviando = false;
+      if(j && j.ok){
+        S.ped = {id:id, em:Date.now(), itens:resumo}; S.qtd = {}; S.folha = false; S.status = "pendente";
+        try{ sessionStorage.setItem(CHAVE, JSON.stringify(S.ped)); }catch(e){}
+        render(); acompanhar();
+      } else { S.erro = (j && MOTIVO[j.motivo]) || "Não foi possível enviar. Tente de novo."; render(); }
+    }).catch(function(){ S.enviando = false; S.erro = "Sem internet. Confira a conexão e tente de novo."; render(); });
+  }
+  var tAcomp = null;
+  function acompanhar(){
+    clearTimeout(tAcomp);
+    if(!S.ped) return;
+    rpc("mesa_pedido_status", {p_cod:COD, p_id:S.ped.id}).then(function(j){
+      if(j && j.ok){ S.status = j.status; S.motivo = j.motivo; renderPedido(); }
+    }).catch(function(){}).then(function(){
+      var idade = Date.now() - S.ped.em;
+      if(S.status === "pendente" && idade < 35*60*1000) tAcomp = setTimeout(acompanhar, idade < 3*60*1000 ? 4000 : 15000);
+    });
+  }
+  function renderPedido(){
+    var st = S.status || "pendente", lista = (S.ped.itens || []).map(function(x){ return x.q + "× " + esc(x.n); }).join(", ");
+    var novo = '<button type="button" class="go" id="novo" style="justify-content:center">Fazer outro pedido</button>';
+    if(st === "aceito") telaEstado("✅", "Pedido confirmado!", "Já vai chegar na " + esc(mesaNome()) + ".<br><small>" + lista + "</small>", novo);
+    else if(st === "recusado") telaEstado("😕", "O bar não pôde aceitar", (S.motivo ? esc(S.motivo) + ".<br>" : "") + "Chame o garçom se precisar.<br><small>" + lista + "</small>", novo);
+    else if(st === "expirado") telaEstado("⏱️", "O pedido não foi confirmado", "O bar não respondeu a tempo. Chame o garçom, por favor.", novo);
+    else telaEstado("gira", "Pedido enviado!", "Aguardando o bar confirmar…<br><small>" + lista + "</small>", '<button type="button" class="go sec" id="atualizar">Atualizar</button>');
+  }
+
+  app.addEventListener("click", function(e){
+    var t = e.target.closest("button, #fundo"); if(!t) return;
+    if(t.hasAttribute("data-mais")){ var k = t.getAttribute("data-mais"); S.qtd[k] = Math.min(20, (S.qtd[k] || 0) + 1); render(); }
+    else if(t.hasAttribute("data-menos")){ var k2 = t.getAttribute("data-menos"); S.qtd[k2] = Math.max(0, (S.qtd[k2] || 0) - 1); render(); }
+    else if(t.id === "ver"){ S.folha = true; S.erro = ""; render(); }
+    else if(t.id === "voltar" || (t.id === "fundo" && e.target === t)){ S.folha = false; render(); }
+    else if(t.id === "enviar") enviar();
+    else if(t.id === "atualizar") acompanhar();
+    else if(t.id === "novo"){ S.ped = null; S.status = null; try{ sessionStorage.removeItem(CHAVE); }catch(e){} carregar(); }
+  });
+  app.addEventListener("input", function(e){ if(e.target.id === "busca"){ S.busca = e.target.value; render(); } });
+
+  function carregar(){
+    if(!COD || !MESA || !CFG.supabaseUrl){ telaEstado("🤔", "QR Code incompleto", "Aponte a câmera de novo para o QR Code da mesa."); return; }
+    rpc("mesa_cardapio", {p_cod:COD}).then(function(j){
+      if(!j || !j.ok){
+        if(j && j.motivo === "desligado") telaEstado("🙋", "Pedidos pelo celular desligados", "Este bar não está recebendo pedidos pelo celular agora. Chame o garçom, por favor.");
+        else telaEstado("🤔", "Cardápio não encontrado", "Este QR Code não é mais válido. Chame o garçom, por favor.");
+        return;
+      }
+      S.menu = j.dados || {}; S.online = j.online !== false;
+      if(!(S.menu.mesas || []).some(function(x){ return x.id === MESA; })){ telaEstado("🤔", "Mesa não encontrada", "Esta mesa não existe mais no bar. Chame o garçom, por favor."); return; }
+      document.title = mesaNome() + " · " + (S.menu.t || "Cardápio");
+      render(); if(S.ped) acompanhar();
+    }).catch(function(){ telaEstado("📶", "Sem internet", "Confira a conexão do celular e tente de novo.", '<button type="button" class="go" id="novo" style="justify-content:center">Tentar de novo</button>'); });
+  }
+  carregar();
+})();
+</script>
+</body>
+</html>
