@@ -19,7 +19,7 @@ window.DIGITALJEW_CONFIG = {
   /* Valor mensal mostrado na Área do Cliente (deixe null para não mostrar). Ex.: basica: 29.90 */
   precos: { basica: 15.90, premium: 34.90, aparelho_extra: 12.90, aparelho_extra_basica: 7.90, basica_anual: 159.00, premium_anual: 349.00, aparelho_extra_anual: 129.00, aparelho_extra_basica_anual: 79.00 },
   // versões dos documentos legais (data da última atualização); o cadastro grava qual versão a pessoa aceitou
-  legal: { termos: '2026-12-25', privacidade: '2026-12-21' },
+  legal: { termos: '2026-12-25', privacidade: '2026-12-31' },
 
   /* Endereço do app na Play Store. Vazio = os botões aparecem com o selo "em breve" e não abrem nada.
      Quando o app estiver público, cole aqui o link (https://play.google.com/store/apps/details?id=...). */
