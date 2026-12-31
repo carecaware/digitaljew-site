@@ -18,7 +18,7 @@ function iniciaMalha(cv, extende) {
     if (li) { var rl = li.getBoundingClientRect(); CA = [rl.left - rs.left, rl.top - rs.top, rl.right - rs.left, rl.bottom - rs.top]; } else CA = null;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     // pontos no terreno: X de um lado ao outro (passando das bordas), Z = profundidade (perto embaixo, longe em cima)
-    var n = extende ? (W < 700 ? 70 : 110) : Math.max(40, Math.min(90, Math.round(W / 6))); P = [];
+    var n = extende ? (W < 700 ? 44 : 110) : Math.max(40, Math.min(90, Math.round(W / 6))); P = [];
     for (var i = 0; i < n; i++) {
       var w = Math.pow(Math.random(), 1.35), Z = Z0 + w * (Z1 - Z0), larg = 2.3 + w * 3.2;   // mais pontos perto (embaixo)
       P.push({ X: (Math.random() * 2 - 1) * larg, Z: Z, w: w, r: Math.random() < .12 ? 2.4 : 1.5 });
@@ -28,6 +28,11 @@ function iniciaMalha(cv, extende) {
     for (var a = 0; a < n; a++) for (var b = a + 1; b < n; b++) {
       var dx = P[a].X - P[b].X, dz = P[a].Z - P[b].Z, lim = .55 + (P[a].Z + P[b].Z) * .11;
       if (dx * dx + dz * dz < lim * lim) L.push([a, b, Math.sqrt(dx * dx + dz * dz) / lim]);
+    }
+    // celular: malha rarefeita. Cada ponto fica só com as ligações mais curtas (no máximo 3), sem emaranhado de linhas
+    if (extende && W < 700) {
+      var grau = []; L.sort(function (p, q) { return p[2] - q[2]; });
+      L = L.filter(function (l) { var x = grau[l[0]] || 0, y = grau[l[1]] || 0; if (x > 2 || y > 2) return false; grau[l[0]] = x + 1; grau[l[1]] = y + 1; return true; });
     }
   }
   function onda(X, Z, t) { return .9 + .22 * Math.sin(X * 1.6 + t * .35) * Math.cos(Z * 1.9 - t * .28) + .1 * Math.sin((X + Z) * 2.4 + t * .5); }

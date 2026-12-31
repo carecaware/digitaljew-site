@@ -21,6 +21,10 @@ window.DIGITALJEW_CONFIG = {
   // versões dos documentos legais (data da última atualização); o cadastro grava qual versão a pessoa aceitou
   legal: { termos: '2026-12-25', privacidade: '2026-12-21' },
 
+  /* Endereço do app na Play Store. Vazio = os botões aparecem com o selo "em breve" e não abrem nada.
+     Quando o app estiver público, cole aqui o link (https://play.google.com/store/apps/details?id=...). */
+  playStore: "",
+
   /* WhatsApp de atendimento (só números, com DDI e DDD), usado enquanto o Pix não está integrado. */
   whatsapp: "5511930607881"
 };

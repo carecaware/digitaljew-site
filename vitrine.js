@@ -1,13 +1,14 @@
 /* 03 / O app por dentro: ao clicar no notebook ou no celular, abre um carrossel com capturas reais do app
-   (tema Aurora Boreal, dados de exemplo; no PC, o Layout Tradicional). Arrastar/rolar de lado no celular, setas e teclado no PC, Esc fecha. */
+   (tema DigitalJew, dados de exemplo; no celular, o Início moderno; no PC, o Layout Tradicional). Arrastar/rolar de lado no celular, setas e teclado no PC, Esc fecha. */
 (function () {
   var TELAS = [
-    ['1-inicio', 'Página inicial', 'Tudo a um toque: comandas, estoque, caixa e venda rápida', 'O que saiu hoje e as 6 últimas comandas abertas, com os botões sempre à mão na coluna'],
-    ['2-vendas', 'Relatórios de vendas', 'O que mais vendeu, lucro por produto e comparação com o período anterior'],
-    ['3-gastos', 'Funcionários e gastos fixos', 'Cada funcionário com seu bonequinho, dia de pagamento e lembrete'],
-    ['4-comanda', 'Comanda aberta', 'Mesa 7: cada pedido com horário, e o total em aberto'],
-    ['5-pix', 'Cobrança por Pix', 'O QR Code sai na hora, já com o valor da comanda'],
-    ['6-whats', 'Cobrança no WhatsApp', 'Quem deve há mais tempo aparece primeiro, com a mensagem de cobrança pronta para mandar']
+    ['1-inicio', 'Página inicial', 'Vendas e lucro de hoje, mesas ocupadas e a nova venda sempre à mão', 'O que saiu hoje e as comandas abertas, com os botões sempre à mão na coluna'],
+    ['2-mesas', 'Mesas', 'Quais estão ocupadas, há quanto tempo e quanto cada uma já consumiu'],
+    ['3-comanda', 'Comanda aberta', 'Mesa 7: cada pedido com horário, e o total em aberto'],
+    ['4-pix', 'Cobrança por Pix', 'O QR Code sai na hora, já com o valor da comanda'],
+    ['5-vendas', 'Relatórios de vendas', 'O que mais vendeu, lucro por produto e comparação com o período anterior'],
+    ['6-gastos', 'Funcionários e gastos fixos', 'Cada funcionário com seu bonequinho, dia de pagamento e lembrete'],
+    ['7-whats', 'Cobrança no WhatsApp', 'Quem deve há mais tempo aparece primeiro, com a mensagem de cobrança pronta para mandar']
   ];
   var gal = null, trilho, pontos, setaA, setaP, atual = 0, voltarFoco = null;
   function monta() {

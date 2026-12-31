@@ -650,7 +650,7 @@ html.fica-aberto{overflow:hidden}
 .mk-moldura:after{content:"";position:absolute;right:-2.6%;top:22%;width:2.8%;height:11%;border-radius:0 3px 3px 0;background:linear-gradient(90deg,#8f969e,#d5d9dd);box-shadow:0 120% 0 #b9bfc5}
 .mk-cel .mk-tela{border-radius:13%/6.2%;aspect-ratio:620/1263}
 .mk-cel .mk-tela{display:flex;flex-direction:column}.mk-cel .mk-tela img{flex:1;min-height:0;height:auto}
-.mk-status{position:relative;flex:0 0 auto;height:clamp(14px,1.9vw,19px);display:flex;align-items:center;justify-content:space-between;padding:0 9%;background:#141020;color:#e8eef0;font:600 clamp(6px,.75vw,8px) var(--sans)}
+.mk-status{position:relative;flex:0 0 auto;height:clamp(14px,1.9vw,19px);display:flex;align-items:center;justify-content:space-between;padding:0 9%;background:#1a2a3b;color:#e8eef0;font:600 clamp(6px,.75vw,8px) var(--sans)}
 .mk-status b{font-weight:600}.mk-status svg{width:clamp(20px,2.6vw,27px);height:auto}
 .mk-furo{position:absolute;left:50%;top:50%;width:clamp(6px,.8vw,8px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 40% 35%,#2b3e48,#000 65%);box-shadow:0 0 0 1px #000}
 .mk-cel .mk-dica{bottom:-12px}
@@ -762,3 +762,34 @@ html.galeria-on{overflow:hidden}
   .hero-bottom span:last-child{align-self:flex-end;text-align:right}
   .hero .eyebrow{display:none}
 }
+
+/* botão "Baixar o BarFácil" com o ícone do app */
+.button.com-icone{gap:12px;padding:10px 20px 10px 14px}
+.button.com-icone img{flex:none;width:38px;height:38px;border-radius:50%}
+@media(max-width:650px){.button.com-icone{gap:10px;padding:11px 16px 11px 12px;line-height:1.45;text-align:left}.hero-actions{gap:22px}}
+
+/* orbe com + à mesma distância do texto de cima e do título da seção de baixo */
+@media(min-width:851px){.pq-section{padding-bottom:18px}}
+@media(min-width:651px) and (max-width:850px){.pq-section{padding-bottom:42px}}
+/* celular: menos espaço entre as seções e rodapé centralizado */
+@media(max-width:650px){
+  .section{padding-top:26px;padding-bottom:26px}
+  .manifesto{padding-top:36px;padding-bottom:40px}
+  .fat-divisor{margin-top:36px}
+  .footer{flex-direction:column;justify-content:center;gap:20px}
+  .footer-brand img{object-position:center}
+  .footer-copy{order:0;text-align:center;align-items:center}
+}
+
+/* botão "Baixar pela Play Store" (loja.js) */
+.bt-loja{display:inline-flex;align-items:center;gap:11px;padding:9px 16px 9px 13px;border:1px solid #58c0d066;border-radius:3px;background:#101d2ab3;color:var(--white);line-height:1.2;transition:.2s}
+.bt-loja svg{flex:none;width:28px;height:28px;fill:none;stroke:var(--cyan);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bt-loja small{display:block;font-size:10.5px;color:#aebdca}
+.bt-loja b{display:block;font-size:14.5px;font-weight:800}
+.bt-loja em{margin-left:4px;padding:3px 8px;border-radius:99px;background:#f8c05822;color:#f8c058;font:700 10px var(--sans);white-space:nowrap}
+.bt-loja[href]:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.bt-loja[aria-disabled]{cursor:default}
+.hero-loja{margin-top:14px}.js .hero .hero-loja{--i:4}
+.download-botoes{display:flex;flex-direction:column;gap:10px}
+.dl-card .bt-loja{justify-content:center}
+@media(max-width:650px){.download-botoes{width:100%}.download-botoes .bt-loja{justify-content:center}}
