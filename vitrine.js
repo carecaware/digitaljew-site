@@ -2,7 +2,7 @@
    (tema DigitalJew, dados de exemplo; no celular, o Início moderno; no PC, o Layout Tradicional). Arrastar/rolar de lado no celular, setas e teclado no PC, Esc fecha. */
 (function () {
   var TELAS = [
-    ['1-inicio', 'Página inicial', 'Vendas e lucro de hoje, mesas ocupadas e a nova venda sempre à mão', 'O que saiu hoje e as comandas abertas, com os botões sempre à mão na coluna'],
+    ['1-inicio', 'Página inicial', 'Vendas do turno hora a hora, mesas ocupadas e a nova venda sempre à mão', 'O que saiu hoje e as comandas abertas, com os botões sempre à mão na coluna'],
     ['2-mesas', 'Mesas', 'Quais estão ocupadas, há quanto tempo e quanto cada uma já consumiu'],
     ['3-comanda', 'Comanda aberta', 'Mesa 7: cada pedido com horário, e o total em aberto'],
     ['4-pix', 'Cobrança por Pix', 'O QR Code sai na hora, já com o valor da comanda'],
